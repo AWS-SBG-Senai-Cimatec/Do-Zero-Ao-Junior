@@ -1,59 +1,55 @@
-# GitHub Flavored Markdown
+# 07. GitHub Flavored Markdown (GFM)
 
-> **Objetivo:** dominar a sintaxe do GitHub Flavored Markdown (GFM) para escrever READMEs, Issues, Pull Requests e documentações claros, organizados e com boa aparência.
+> 📍 **Trilha:** [Módulo 04](../../README.md) › [GitHub](../README.md) › [Conceitos](./README.md)
 
----
+O **Markdown** é uma linguagem de marcação leve: você escreve texto simples com alguns caracteres especiais e ele é renderizado com títulos, listas, tabelas e blocos de código. O **GitHub Flavored Markdown (GFM)** é a extensão oficial usada pelo GitHub, acrescentando recursos como tabelas, listas de tarefas interativas, alertas visuais e diagramas Mermaid.
 
-## Para ambientar
-
-O **Markdown** é uma linguagem de marcação simples: você escreve texto comum com alguns símbolos, e ele é convertido em títulos, listas, tabelas e muito mais. O **GitHub Flavored Markdown (GFM)** é a versão usada pelo GitHub, que acrescenta recursos como tabelas, listas de tarefas e alertas.
-
-Ele funciona em arquivos `.md`, descrições e comentários de Issues e Pull Requests, Discussions e Wikis. Tudo escrito nos módulos anteriores, e arquivos desta trilha, usa GFM.
+O GFM funciona em arquivos `.md` (como o `README.md`), descrições e comentários de Issues e Pull Requests, Discussions e Wikis.
 
 ---
 
-## 1. Texto básico
+## 1. Texto Básico
 
-### Títulos
+### Títulos (Headings)
 
-Use `#` para criar títulos. Quanto mais `#`, menor o nível:
-
-# Título 1
-## Título 2
-### Título 3
+Use `#` no início da linha para definir a hierarquia de títulos (de `#` até `######`). Quanto mais `#`, menor o nível do subtítulo:
 
 ```markdown
-# Título 1
-## Título 2
-### Título 3
+# Título Principal (nível 1)
+## Seção (nível 2)
+### Subseção (nível 3)
 ```
+
+| Sintaxe | Nível | Uso recomendado |
+| :--- | :---: | :--- |
+| `# Título` | H1 | Título principal da página (use apenas um por arquivo) |
+| `## Seção` | H2 | Grandes seções do documento |
+| `### Subseção` | H3 | Subtópicos dentro de uma seção |
 
 ### Ênfase
 
 | Você escreve | Resultado |
-| --- | --- |
+| :--- | :--- |
 | `**negrito**` | **negrito** |
 | `*itálico*` ou `_itálico_` | *itálico* |
 | `***negrito e itálico***` | ***negrito e itálico*** |
 | `~~tachado~~` | ~~tachado~~ |
 | `` `código em linha` `` | `código em linha` |
 
-### Links e imagens
+### Links, Imagens, Citações e Divisórias
 
 ```markdown
-[texto do link](https://github.com)
-![texto alternativo](caminho/da/imagem.png)
-```
+[GitHub Docs](https://docs.github.com/pt)
 
-### Citações e linha divisória
+![Diagrama da arquitetura](caminho/da/imagem.png)
 
-```markdown
-> Isto é uma citação.
+> Isto é uma citação em bloco.
 
 ---
 ```
 
-> **Dica:** sempre preencha o **texto alternativo** das imagens. Ele ajuda a acessibilidade e aparece se a imagem não carregar.
+> [!TIP]
+> Sempre preencha o **texto alternativo** (`alt`) das imagens. Ele melhora a acessibilidade para leitores de tela e aparece caso a imagem falhe ao carregar.
 
 ---
 
@@ -83,67 +79,51 @@ Resultado:
 
 ## 3. Tabelas
 
-Use `|` para separar as colunas e uma linha de hífens para separar o cabeçalho:
+Use `|` para separar colunas e hífens (`---`) abaixo do cabeçalho. Para controlar o alinhamento, adicione dois-pontos: `:---` (esquerda), `:---:` (centro) e `---:` (direita).
 
 ```markdown
-| Comando | Função |
-| ------- | ------ |
-| `git add` | Adiciona arquivos à área de preparação |
-| `git commit` | Registra um snapshot do projeto |
-```
-
-| Comando | Função |
-| ------- | ------ |
-| `git add` | Adiciona arquivos à área de preparação |
-| `git commit` | Registra um snapshot do projeto |
-
-Para alinhar o texto, use dois-pontos na linha divisória: `:---` (esquerda), `:---:` (centro) e `---:` (direita).
-
-Exemplo:
-
-```markdown
-| Nome | Idade | Cidade |
+| Comando | Alinhamento | Exemplo |
 | :--- | :---: | ---: |
-| Ana | 28 | Salvador |
-| Bruno | 35 | Recife |
-```
-
-| Nome | Idade | Cidade |
-| :--- | :---: | ---: |
-| Ana | 28 | Salvador |
-| Bruno | 35 | Recife |
-
----
-
-## 4. Caixas de seleção (task lists)
-
-As **task lists** criam listas de tarefas com caixas marcáveis:
-
-```markdown
-- [x] Criar a branch
-- [x] Escrever o artigo
-- [ ] Abrir a Pull Request
-- [ ] Receber aprovação do revisor
+| `git add` | centro | 1 |
+| `git commit` | centro | 2 |
 ```
 
 Resultado:
 
-- [ ] Criar a branch
-- [ ] Escrever o artigo
-- [ ] Abrir a Pull Request
-- [ ] Receber aprovação do revisor
-
-Em Issues e Pull Requests do GitHub, as caixas são **interativas**: você pode marcar e desmarcar direto na página, sem precisar editar o texto. O GitHub também mostra o progresso da lista, por exemplo, "2 of 4 tasks".
+| Comando | Alinhamento | Exemplo |
+| :--- | :---: | ---: |
+| `git add` | centro | 1 |
+| `git commit` | centro | 2 |
 
 ---
 
-## 5. Blocos de código com realce de sintaxe
+## 4. Listas de Tarefas (Task Lists)
 
-Para blocos de código, use três crases (```) e informe a linguagem logo depois. O GitHub aplica as cores correspondentes (*syntax highlighting*):
+As **task lists** criam caixas de seleção. Em Issues e Pull Requests do GitHub, elas são **interativas** — você pode marcar e desmarcar diretamente na página e o GitHub exibe o progresso automaticamente (ex.: *2 of 4 tasks*).
+
+```markdown
+- [x] Criar a branch
+- [x] Escrever o artigo
+- [ ] Abrir o Pull Request
+- [ ] Receber aprovação no Code Review
+```
+
+Resultado:
+
+- [x] Criar a branch
+- [x] Escrever o artigo
+- [ ] Abrir o Pull Request
+- [ ] Receber aprovação no Code Review
+
+---
+
+## 5. Blocos de Código com Realce de Sintaxe
+
+Envolva o código com três crases (`` ``` ``) e informe a linguagem logo após a abertura para ativar o destaque de cores (*syntax highlighting*):
 
 ````markdown
 ```python
-def saudacao(nome):
+def saudacao(nome: str) -> str:
     return f"Olá, {nome}!"
 ```
 ````
@@ -151,92 +131,113 @@ def saudacao(nome):
 Resultado:
 
 ```python
-def saudacao(nome):
+def saudacao(nome: str) -> str:
     return f"Olá, {nome}!"
 ```
 
-Algumas linguagens comuns: `bash`, `python`, `javascript`, `json`, `yaml`, `markdown`, `diff`.
+Linguagens mais usadas no dia a dia: `bash`, `python`, `javascript`, `typescript`, `json`, `yaml`, `sql`, `markdown`, `diff`.
 
-> Para mostrar um bloco de código **dentro** de outro (como nos exemplos deste arquivo), use quatro crases (````) por fora e três por dentro.
+> [!NOTE]
+> Para exibir um bloco de código Markdown **dentro** de outro bloco de código, use **quatro crases** (`` ```` ``) por fora e **três crases** (`` ``` ``) por dentro.
 
 ---
 
-## 6. Alertas visuais
+## 6. Alertas Visuais Nativos do GitHub
 
-O GitHub tem alertas nativos, que são citações com um destaque colorido e um ícone. Eles começam com um marcador entre colchetes, na primeira linha da citação:
+O GFM suporta cinco alertas nativos com ícones e cores padronizadas. Basta iniciar um blockquote com o marcador entre colchetes:
 
 ```markdown
 > [!NOTE]
-> Informação útil que o leitor deve conhecer, mesmo ao ler por cima.
+> Informação complementar útil que vale destacar para o leitor.
 
 > [!TIP]
-> Conselho para fazer algo de forma melhor ou mais fácil.
+> Sugestão prática para fazer algo de forma melhor ou mais rápida.
 
 > [!IMPORTANT]
-> Informação essencial para alcançar o objetivo.
+> Informação essencial que o leitor não pode ignorar.
 
 > [!WARNING]
-> Conteúdo crítico, que exige atenção por causa de riscos.
+> Atenção redobrada: risco ou comportamento que exige cuidado.
 
 > [!CAUTION]
-> Avisa sobre consequências negativas de uma ação.
+> Alerta crítico sobre ações com consequências negativas ou irreversíveis.
 ```
 
-| Alerta | Quando usar |
-| --- | --- |
-| `[!NOTE]` | Informação complementar |
-| `[!TIP]` | Dicas e atalhos |
-| `[!IMPORTANT]` | Algo indispensável para o sucesso |
-| `[!WARNING]` | Riscos que merecem atenção |
-| `[!CAUTION]` | Ações com consequências negativas ou irreversíveis |
+Veja como os cinco alertas são renderizados no GitHub:
 
-> **Dica:** não exagere nos alertas. Se tudo é destaque, nada se destaca. Use no máximo alguns por página.
+> [!NOTE]
+> Informação complementar útil que vale destacar para o leitor.
+
+> [!TIP]
+> Sugestão prática para fazer algo de forma melhor ou mais rápida.
+
+> [!IMPORTANT]
+> Informação essencial que o leitor não pode ignorar.
+
+> [!WARNING]
+> Atenção redobrada: risco ou comportamento que exige cuidado.
+
+> [!CAUTION]
+> Alerta crítico sobre ações com consequências negativas ou irreversíveis.
+
+> [!TIP]
+> Use alertas com moderação. Se toda a página estiver em destaque, nada realmente chama atenção.
 
 ---
 
-## 7. Recursos extras do GitHub
+## 7. Recursos Extras do GFM
 
 | Recurso | Como escrever | O que faz |
-| --- | --- | --- |
-| **Menção** | `@usuario` | Notifica a pessoa |
-| **Referência a Issue/PR** | `#12` | Cria um link para a Issue ou Pull Request |
-| **Fechar Issue** | `Closes #12` | Fecha a Issue quando a PR é mesclada |
-| **Emoji** | `:rocket:` | 🚀 |
-| **Diagrama** | bloco ` ```mermaid ` | Renderiza fluxogramas e outros diagramas |
-| **Seção recolhível** | `<details><summary>...</summary>...</details>` | Esconde conteúdo longo |
+| :--- | :--- | :--- |
+| **Menção** | `@usuario` | Notifica a pessoa ou equipe |
+| **Referência a Issue/PR** | `#12` | Cria link direto para a Issue ou Pull Request |
+| **Fechar Issue** | `Closes #12` | Fecha a Issue automaticamente quando o PR é mesclado |
+| **Diagrama Mermaid** | Bloco `` ```mermaid `` | Renderiza fluxogramas, diagramas de sequência e `gitGraph` |
+| **Seção recolhível** | `<details><summary>...</summary>...</details>` | Esconde logs longos ou respostas de exercícios |
 
 ---
 
-## 8. Exemplo prático
+## 8. Exemplo Prático de Descrição de Pull Request
 
-Um modelo de descrição de Pull Request usando vários recursos:
+Abaixo está um exemplo completo combinando vários recursos de GFM em um Pull Request real:
 
 ````markdown
 ## O que foi feito
 
-Adiciona o artigo sobre code review em `recursos/`.
+Adiciona o artigo sobre Code Review em `conceitos/05-code-review.md` com fluxograma Mermaid e exemplos práticos.
 
 ## Checklist
 
 - [x] Segui o padrão de Conventional Commits
-- [x] Conteúdo em pt-BR
-- [ ] Revisão do trainee designado
+- [x] Conteúdo revisado em PT-BR
+- [ ] Revisão de um colega da equipe
 
 > [!NOTE]
-> O diagrama foi feito com Mermaid.
+> O diagrama do ciclo de revisão foi escrito em Mermaid para facilitar a manutenção.
 
 Closes #12
 ````
 
 ---
 
-## Referências
+## ✅ Checklist de Revisão
+
+- [ ] Sei estruturar documentos com hierarquia correta de títulos (`#`, `##`, `###`) sem pular níveis.
+- [ ] Sei formatar tabelas, listas de tarefas (`- [x]` / `- [ ]`) e blocos de código com realce de sintaxe.
+- [ ] Conheço os 5 alertas nativos do GFM (`NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`).
+- [ ] Sei usar `<details>` para ocultar conteúdos extensos e blocos `mermaid` para diagramas.
+- [ ] Consigo escrever descrições claras e bem formatadas em READMEs, Issues e Pull Requests.
+
+---
+
+## 📚 Referências
 
 - [GitHub Docs: Sintaxe básica de escrita e formatação](https://docs.github.com/pt/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax)
 - [GitHub Docs: Sobre listas de tarefas](https://docs.github.com/pt/get-started/writing-on-github/working-with-advanced-formatting/about-task-lists)
 - [GitHub Docs: Criando e destacando blocos de código](https://docs.github.com/pt/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks)
+- [GitHub Docs: Criando diagramas com Mermaid](https://docs.github.com/pt/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams)
 - [GitHub Flavored Markdown Spec](https://github.github.com/gfm/)
 
 ---
 
-[← Anterior: 06 - Estratégias de Versionamento](06-estrategias-versionamento.md)
+[⬅️ Anterior: 06. Estratégias de Versionamento](06-estrategias-versionamento.md) | [📚 Índice](./README.md) | [Próximo: Recursos do GitHub ➡️](../recursos/README.md)

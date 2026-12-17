@@ -1,34 +1,32 @@
-# Anatomia de um Commit e conventional Commits
+# 05. Anatomia de um Commit e Conventional Commits
 
-> **Objetivo:** entender o que o Git guarda em cada commit e como escrever commits claros, pequenos e padronizados.
+> 📍 **Trilha:** [Módulo 04](../../README.md) › [Git](../README.md) › [Conceitos](./README.md)
 
-## Para uma melhor contextualização
+Ao rodar `git commit`, o Git pega tudo o que está na *Staging Area* e grava como um **commit** no histórico. O comando `git log` exibe exatamente essa sequência de snapshots. Para deixar os exemplos bem concretos, vamos acompanhar um projeto do dia a dia: o **site de receitas da família**.
 
-Ao rodar `git commit`, o Git pega o que está na staging area e grava como um **commit**. O histórico do projeto é a sequência desses commits, e o `git log` mostra justamente essa sequência. Os exemplos deste arquivo usam um projeto hipotético do dia a dia das pessoas: o **site de receitas da família**.
-
-```
+```bash
 git log --oneline
 ```
 
-```
-   3b7e5d1 fix: corrige a quantidade de açúcar do brigadeiro
-   a41c9e0 feat: adiciona a receita de bolo de cenoura
-   c08f2b4 chore: cria a estrutura inicial do site
+```text
+3b7e5d1 fix: corrige a quantidade de açúcar do brigadeiro
+a41c9e0 feat: adiciona a receita de bolo de cenoura
+c08f2b4 chore: cria a estrutura inicial do site
 ```
 
-Cada linha é um commit, com o hash abreviado e a mensagem. Quanto melhor escritos forem os commits, mais fácil fica entender e usar o histórico para quem precisa revisar ou desfazer algo.
+Cada linha representa um commit com seu hash abreviado e sua mensagem. Quanto mais claros forem os commits, mais fácil será revisar código, entender decisões antigas ou desfazer um bug em produção.
 
 ---
 
-## 1. Anatomia de um commit
+## 1. Anatomia Interna de um Commit
 
-O conteúdo bruto de um commit pode ser visto com:
+Você pode inspecionar o conteúdo bruto de um commit usando `git cat-file`:
 
-```
+```bash
 git cat-file -p HEAD
 ```
 
-```
+```text
 tree 9f2c1a7d4e8b3c5a6f0d1e2b3a4c5d6e7f8a9b0c
 parent a41c9e0d5b8f3c2e7a6d1b0f4e9c8a7d3b2f1e60
 author Cate <cate@exemplo.com> 1760448000 -0300
@@ -37,111 +35,154 @@ committer Cate <cate@exemplo.com> 1760448000 -0300
 fix: corrige a quantidade de açúcar do brigadeiro
 ```
 
-### Os elementos
-
-1. **Hash:** o "número de série" do commit, com 40 caracteres hexadecimais, é calculado a partir de todo o conteúdo dele. Nos comandos, a forma abreviada acaba funcionando (`git show 3b7e5d1`).
-2. **Autor:** quem escreveu a alteração (linha `author`), com nome e e-mail. No exemplo, foi a Cate.
-3. **Data:** é o que mostra quando o commit foi feito. Fica guardado junto com o autor, em formato numérico (`1760448000 -0300`), e o `git log` mostra de forma legível.
-4. **Mensagem explicativa:** é como um bilhete deixado no commit (fica logo depois da linha em branco). A primeira linha é o resumo e o restante é o corpo, que é opcional.
-5. **Ponteiro para o commit pai:** a linha `parent`, que aponta para o commit anterior. É ela que liga os commits em uma linha do tempo. O primeiro commit do repositório não tem pai, e um commit de merge tem dois.
-
-### Por que o pai importa?
-Bom, o hash é calculado usando, entre outras coisas, o `parent`. Por isso, alterar um commit antigo muda o hash dele e, por consequência, o de todos os commits que viriam depois.
-
----
-
-## 2. Princípio do commit atômico
-
-Um **commit atômico** guarda uma única mudança lógica e completa, com um só assunto.
-
-**Como identificar um commit misturado:** quando o resumo do commit precisa da palavra ‘e’ para ligar ações diferentes, provavelmente existem assuntos misturados e o commit deve ser dividido.
-
-```
-# misturado: um commit só, três assuntos
-feat: adiciona bolo de cenoura, corrige o açúcar do brigadeiro e atualiza o README
-
-# atômico: três commits, um assunto em cada
-feat: adiciona a receita de bolo de cenoura
-fix: corrige a quantidade de açúcar do brigadeiro
-docs: explica no README como enviar uma receita nova
-```
-### Por que commits pequenos e com escopo único ajudam
-
-|Situação|Vantagem do commit atômico|
-|---|---|
-|**Revisão de código**|Quem revisa lê uma mudança de cada vez, com o contexto claro.|
-|**Reversão de bugs**|O `git revert <hash>` desfaz só a mudança com problema, sem levar junto outras alterações.|
-|**Localização de bugs**|O `git bisect` encontra o commit que introduziu o erro, e quanto menor o commit, mais precisa é a resposta.|
-
-> ⚠️**PSIU!!**  quando um mesmo arquivo tem alterações de assuntos diferentes, o `git add -p` permite escolher trecho por trecho o que entra em cada commit.
-
----
-
-## 3. Conventional Commits e boas práticas
-
-O **Conventional Commits** é um padrão semântico para mensagens de commit. Com ele, pessoas e ferramentas leem o histórico do mesmo jeito.
-### 3.1 Estrutura
+Visualmente, o commit conecta metadados, a árvore de arquivos (`tree`) e o commit anterior (`parent`):
 
 ```mermaid
 flowchart LR
-    C["<b>commit 3b7e5d1</b><br/>autor: Cate<br/>data: 1760448000<br/>mensagem: fix: corrige o açúcar do brigadeiro"]
-    T["<b>tree</b><br/>a foto dos arquivos"]
-    P["<b>commit a41c9e0</b><br/>o commit anterior"]
-    B1["receitas/brigadeiro.md"]
-    B2["README.md"]
+    C["commit 3b7e5d1 (autor: Cate, msg: fix brigadeiro)"]
+    T["tree 9f2c1a7 (foto dos arquivos)"]
+    P["commit a41c9e0 (commit pai)"]
+    B1["blob: receitas/brigadeiro.md"]
+    B2["blob: README.md"]
 
     C -->|tree| T
     C -->|parent| P
     T --> B1
     T --> B2
 ```
-### 3.2 Tipos
 
-| Tipo       | Quando usar                                | Exemplo                                                       |
-| ---------- | ------------------------------------------ | ------------------------------------------------------------- |
-| `feat`     | Funcionalidade nova                        | `feat: adiciona a receita de bolo de cenoura`                 |
-| `fix`      | Correção de bug                            | `fix: corrige a quantidade de açúcar do brigadeiro`           |
-| `docs`     | Mudança só na documentação                 | `docs: explica no README como enviar uma receita nova`        |
-| `style`    | Formatação, sem mudar o conteúdo           | `style: padroniza os títulos das receitas`                    |
-| `refactor` | Reorganização, sem novidade e sem correção | `refactor: separa as receitas em pastas por categoria`        |
-| `test`     | Criação ou ajuste de testes                | `test: confere se toda receita tem lista de ingredientes`     |
-| `chore`    | Manutenção e tarefas de apoio              | `chore: renomeia os arquivos de fotos para letras minúsculas` |
+### Os 5 Elementos de um Commit
 
-### 3.3 Escopo opcional
+1. **Hash:** o "número de série" do commit (40 caracteres hexadecimais no SHA-1), calculado a partir de todo o conteúdo acima. Na prática, a forma abreviada funciona nos comandos (`git show 3b7e5d1`).
+2. **Tree:** aponta para a pasta raiz do snapshot naquele instante.
+3. **Autor e data:** quem escreveu a alteração (`author`) e quando ela foi feita, em timestamp Unix + fuso horário (`1760448000 -0300`), que o `git log` traduz para uma data legível.
+4. **Mensagem explicativa:** vem logo após a linha em branco. A primeira linha é o **resumo** e o restante (opcional) é o **corpo**.
+5. **Ponteiro para o commit pai (`parent`):** liga cada commit ao anterior, formando a linha do tempo. O primeiro commit do repositório não tem pai, e um commit de merge tem dois (ou mais).
 
-O escopo vai entre parênteses logo depois do tipo e indica a parte do sistema afetada:
+> [!NOTE]
+> **Por que o `parent` importa tanto?** Como o hash de um commit é calculado usando inclusive o hash do `parent`, alterar um commit antigo muda o hash dele e, em efeito dominó, o hash de **todos os commits posteriores**.
 
+---
+
+## 2. Princípio do Commit Atômico
+
+Um **commit atômico** guarda uma **única mudança lógica e completa**, focada em um só assunto.
+
+Um ótimo termômetro para detectar um commit misturado é ler a mensagem: se você precisou usar a palavra **"e"** para ligar ações diferentes, provavelmente há assuntos misturados que deveriam estar separados.
+
+```text
+# Misturado: um único commit com três assuntos diferentes
+feat: adiciona bolo de cenoura, corrige o açúcar do brigadeiro e atualiza o README
+
+# Atômico: três commits pequenos, um assunto em cada
+feat: adiciona a receita de bolo de cenoura
+fix: corrige a quantidade de açúcar do brigadeiro
+docs: explica no README como enviar uma receita nova
 ```
+
+### Por que commits pequenos e focados ajudam?
+
+| Situação | Vantagem do Commit Atômico |
+| :--- | :--- |
+| **Revisão de código** | Quem revisa analisa uma mudança por vez, com contexto claro. |
+| **Reversão de bugs** | `git revert <hash>` desfaz só o problema, sem desfazer outras entregas junto. |
+| **Localização de bugs** | `git bisect` encontra o commit exato que introduziu o erro com muito mais precisão. |
+
+> [!TIP]
+> Se você editou **um mesmo arquivo** para dois assuntos diferentes, use `git add -p` (*patch mode*) para escolher trecho por trecho o que vai entrar em cada commit.
+
+---
+
+## 3. Conventional Commits e Boas Práticas
+
+O **[Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/)** é uma convenção semântica adotada pela indústria para mensagens de commit. Com ela, tanto pessoas quanto ferramentas de automação (como geradores de *changelog* e *releases*) leem o histórico da mesma forma.
+
+### 3.1 Estrutura Sintática
+
+```text
+<tipo>[escopo opcional][!]: <descrição curta>
+
+[corpo opcional — explica o PORQUÊ da mudança]
+
+[rodapé(s) opcional(is) — ex.: BREAKING CHANGE: ... ou Closes #42]
+```
+
+### 3.2 Tipos Principais
+
+| Tipo | Quando usar | Exemplo |
+| :--- | :--- | :--- |
+| `feat` | Nova funcionalidade para o usuário | `feat: adiciona a receita de bolo de cenoura` |
+| `fix` | Correção de bug | `fix: corrige a quantidade de açúcar do brigadeiro` |
+| `docs` | Alteração apenas na documentação | `docs: explica no README como enviar uma receita nova` |
+| `style` | Formatação e estilo, sem mudar comportamento | `style: padroniza os títulos das receitas` |
+| `refactor` | Reorganização de código sem nova feature nem fix | `refactor: separa as receitas em pastas por categoria` |
+| `perf` | Melhoria de desempenho | `perf: otimiza o carregamento das imagens das receitas` |
+| `test` | Adição ou ajuste de testes | `test: valida se toda receita possui lista de ingredientes` |
+| `build` | Alterações no sistema de build ou dependências externas | `build: atualiza versão do bundler de imagens` |
+| `ci` | Mudanças em arquivos e scripts de CI/CD (ex.: GitHub Actions) | `ci: adiciona verificação automática de links no workflow` |
+| `chore` | Manutenção e tarefas auxiliares que não alteram código de produção | `chore: renomeia arquivos de fotos para letras minúsculas` |
+
+### 3.3 Escopo Opcional
+
+O escopo vai entre parênteses logo após o tipo e indica qual parte do projeto foi afetada:
+
+```text
 feat(sobremesas): adiciona o pudim de leite
 fix(salgados): corrige o tempo de forno da coxinha
 docs(readme): inclui seção de contato
 ```
 
-### 3.4 Quebras de compatibilidade (breaking changes)
+### 3.4 Quebras de Compatibilidade (*Breaking Changes*)
 
-Uma **breaking change** é uma mudança que obriga quem já usa o projeto a se adaptar. Vale falar que ela deve ser sinalizada de uma destas formas (ou das duas juntas):
+Uma **breaking change** é uma mudança que quebra compatibilidade com versões anteriores e exige adaptação de quem usa o projeto. Ela deve ser sinalizada com:
 
-- `!` logo depois do tipo ou do escopo;
-- rodapé começando com `BREAKING CHANGE:`.
+- `!` logo após o tipo (ou escopo); **e/ou**
+- um rodapé iniciado por `BREAKING CHANGE:`.
 
-```
+```text
 feat(receitas)!: troca as medidas de xícara por gramas
 
-BREAKING CHANGE: todas as receitas agora usam gramas.
+BREAKING CHANGE: todas as receitas agora usam gramas como unidade padrão.
 ```
 
-> **Contexto:** no versionamento semântico (`MAJOR.MINOR.PATCH`), uma breaking change gera uma versão MAJOR, um `feat` gera uma MINOR e um `fix` gera uma PATCH. É por isso que ferramentas de release automático leem essas mensagens.
+> [!IMPORTANT]
+> **Conexão com Versionamento Semântico (`MAJOR.MINOR.PATCH`):**
+> - `fix` → incrementa **PATCH** (`1.0.0` → `1.0.1`)
+> - `feat` → incrementa **MINOR** (`1.0.0` → `1.1.0`)
+> - `BREAKING CHANGE` / `!` → incrementa **MAJOR** (`1.0.0` → `2.0.0`)
 
-### 3.5 Redação no imperativo
+### 3.5 Redação do Verbo: Inglês vs. Português (PT-BR)
 
-Na redação no imperativo, a descrição do commit deve completar a frase “Se aplicado, este commit irá...”, então o verbo fica na forma de ordem (“corrige”, “adiciona”) e não no passado ou no gerúndio. Também convém evitar descrições vagas e dizer exatamente o que mudou.
-### 3.6 Outras boas práticas
+- **Em inglês**, a convenção clássica usa o **imperativo** (*"add"*, *"fix"*, *"remove"*), completando a frase *"If applied, this commit will..."*.
+- **Em português (PT-BR)**, o imperativo puro soa estranho em alguns verbos (*"adicione"*, *"corrija"*). Por isso, equipes brasileiras costumam adotar um destes dois padrões — o mais importante é **manter consistência no time**:
+  - **Presente do indicativo (3ª pessoa):** *"adiciona"*, *"corrige"*, *"remove"* (completa *"Este commit..."*).
+  - **Infinitivo:** *"adicionar"*, *"corrigir"*, *"remover"* (completa *"Se aplicado, este commit irá..."*).
+- **Evite** passado (*"adicionei"*, *"corrigido"*), gerúndio (*"adicionando"*) e mensagens vagas (*"ajustes"*, *"wip"*, *"final"*).
 
-1. Resumo com até cerca de 50 a 72 caracteres, sem ponto final.
-2. Linha em branco entre o resumo e o corpo.
-3. O corpo explica o **porquê** da mudança, porque o **o quê** já está no código.
-4. O rodapé pode referenciar tarefas, como `Closes #42`.
+### 3.6 Outras Boas Práticas
+
+1. Mantenha o resumo curto (até **50–72 caracteres**) e **sem ponto final**.
+2. Deixe uma **linha em branco** entre o resumo e o corpo.
+3. Use o corpo para explicar o **porquê** da mudança — o **o quê** já está no `git diff`.
+4. Use o rodapé para vincular Issues, como `Closes #42` ou `Refs #18`.
 
 ---
 
-[← Anterior: 04 - Configuração e identidade](04-configuracao-rastreabilidade-e-identidade.md) | [Próximo: 06 →](<06-branches-e-ponteiros-head.md>)
+## ✅ Checklist de Revisão
+
+- [ ] Sei listar os elementos internos de um commit (`tree`, `parent`, `author`, `committer`, data e mensagem) e explicar por que o `parent` afeta o hash.
+- [ ] Entendo o conceito de **commit atômico** e sei usar `git add -p` para separar mudanças de assuntos distintos.
+- [ ] Conheço a estrutura do **Conventional Commits** (`<tipo>[escopo][!]: <descrição>`) e os principais tipos (`feat`, `fix`, `docs`, `refactor`, `perf`, `build`, `ci`, `chore`).
+- [ ] Sei como sinalizar uma *breaking change* e como ela se relaciona com o versionamento semântico.
+
+---
+
+## 📚 Referências
+
+- [Conventional Commits 1.0.0 (PT-BR)](https://www.conventionalcommits.org/pt-br/v1.0.0/)
+- [Pro Git Book (PT-BR) — Objetos do Git (Objetos Commit)](https://git-scm.com/book/pt-br/v2/Funcionamento-Interno-do-Git-Objetos-do-Git)
+- [Semantic Versioning 2.0.0 (PT-BR)](https://semver.org/lang/pt-BR/)
+
+---
+
+[⬅️ Anterior: 04. Configuração, Rastreabilidade e Identidade](./04-configuracao-rastreabilidade-e-identidade.md) | [📚 Índice de Conceitos](./README.md) | [Próximo: 06. Branches e Ponteiros (HEAD) ➡️](./06-branches-e-ponteiros-head.md)

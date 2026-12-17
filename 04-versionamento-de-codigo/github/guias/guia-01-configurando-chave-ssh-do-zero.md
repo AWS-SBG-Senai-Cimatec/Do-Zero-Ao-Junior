@@ -1,163 +1,217 @@
-# Guia 01 — Configurando uma chave SSH do zero
+# Guia 01: Configurando uma Chave SSH do Zero
 
-## 🎯 Objetivo
+> 📍 **Trilha:** [Módulo 04](../../README.md) › [GitHub](../README.md) › [Guias Práticos](./README.md)
 
-Aprender a configurar uma chave SSH para autenticar no GitHub sem precisar informar usuário e senha a cada operação Git que utilize SSH.
+## 🎯 Cenário, Objetivos e Pré-requisitos
+
+### Cenário
+
+Você acabou de instalar o Git e quer clonar e enviar código para o GitHub sem precisar informar credenciais ou tokens a cada `git push`. A forma mais prática e segura no dia a dia de uma pessoa desenvolvedora é autenticar usando **chaves SSH**.
+
+### Objetivos
 
 Ao final deste guia, você será capaz de:
 
-- Entender o que são SSH e chaves pública e privada.
-- Gerar uma chave SSH no computador.
-- Adicionar a chave pública à sua conta do GitHub.
-- Testar a conexão com o GitHub.
-- Utilizar a URL SSH de um repositório.
+- Entender o que é SSH e como funciona o par de chaves pública e privada.
+- Gerar um par de chaves SSH moderno (Ed25519) no seu computador.
+- Iniciar o `ssh-agent` e carregar sua chave no Linux, Windows (PowerShell/Git Bash) ou macOS.
+- Cadastrar a chave pública na sua conta do GitHub e testar a conexão.
+- Clonar repositórios via SSH e migrar repositórios já clonados via HTTPS para SSH.
 
-## 📋 Pré-requisitos
+### Pré-requisitos
 
-Antes de começar, verifique se você possui:
-
-- Uma conta no [GitHub](https://github.com/).
-- O Git instalado no computador.
-- Acesso a um terminal, como Git Bash, PowerShell ou terminal do Linux.
+- Uma conta ativa no [GitHub](https://github.com/).
+- O Git instalado e configurado ([Configuração, rastreabilidade e identidade](../../git/conceitos/04-configuracao-rastreabilidade-e-identidade.md)).
+- Acesso a um terminal (Git Bash, PowerShell, terminal do Linux ou macOS).
 - Conexão com a internet.
 
-Para verificar a instalação do Git, execute:
+Para confirmar que o Git está instalado, execute:
 
 ```bash
 git --version
 ```
 
-Se o comando retornar uma versão, como `git version 2.x.x`, o Git está instalado.
+Se o comando retornar uma versão (por exemplo, `git version 2.47.0`), você está pronto(a) para começar.
 
-## 1. O que é SSH?
+---
 
-SSH (*Secure Shell*) é um protocolo que permite estabelecer uma conexão segura entre computadores. No GitHub, ele pode ser utilizado para autenticar operações Git, como `clone`, `fetch`, `pull` e `push`.
+## 🗺️ Visão Geral do Fluxo
 
-A autenticação utiliza um par de chaves:
+**SSH** (*Secure Shell*) é um protocolo que estabelece uma conexão criptografada entre o seu computador e um servidor remoto. No GitHub, ele autentica operações como `clone`, `fetch`, `pull` e `push` usando um par de chaves criptográficas:
 
-- **Chave privada:** fica armazenada no seu computador e não deve ser compartilhada.
-- **Chave pública:** pode ser cadastrada na sua conta do GitHub.
+- **Chave privada (`id_ed25519`):** fica guardada exclusivamente no seu computador e **nunca** deve ser compartilhada.
+- **Chave pública (`id_ed25519.pub`):** é cadastrada na sua conta do GitHub.
 
-Uma analogia: imagine que a chave pública funciona como um cadeado que você entrega ao GitHub, enquanto a chave privada é a chave que fica guardada com você. A conexão é validada sem que você precise enviar sua chave privada ao GitHub.
+Imagine que a **chave pública** funciona como um **cadeado** que você entrega ao GitHub, enquanto a **chave privada** é a **chave** que fica guardada com você. Quando você executa um `git push`, o GitHub usa o cadeado para desafiar o seu computador; sua máquina prova que possui a chave correspondente sem nunca precisar enviá-la pela rede.
 
-> ⚠️ **Importante:** nunca compartilhe sua chave privada. A chave pública é a que deve ser cadastrada no GitHub.
+```mermaid
+sequenceDiagram
+    participant PC as Seu Computador (Chave Privada)
+    participant GH as GitHub (Chave Pública)
+    PC->>GH: 1. Solicita conexão (git push / ssh -T)
+    GH->>PC: 2. Envia desafio criptográfico usando a chave pública
+    PC->>PC: 3. Assina o desafio localmente com a chave privada
+    PC->>GH: 4. Retorna a assinatura (chave privada nunca sai do PC)
+    GH->>PC: 5. Valida assinatura e libera a operação Git
+```
 
-## 2. Verifique se já existem chaves SSH
+> [!CAUTION]
+> Nunca compartilhe, envie por chat ou faça commit da sua **chave privada** (`id_ed25519`). Apenas o arquivo terminado em `.pub` deve ser cadastrado no GitHub.
 
-Antes de gerar uma nova chave, confira se o computador já possui alguma.
+---
 
-No terminal, execute:
+## 🛠️ Passo a Passo Prático
+
+### 1. Verifique se já existem chaves SSH
+
+Antes de gerar uma nova chave, confira se o seu computador já possui alguma no diretório `.ssh`.
+
+**No Linux, macOS ou Git Bash:**
 
 ```bash
 ls -al ~/.ssh
 ```
 
-Esse comando lista os arquivos do diretório `.ssh`.
+**No Windows PowerShell:**
 
-Procure arquivos com nomes como:
+```powershell
+Get-ChildItem "$HOME\.ssh"
+```
 
-- `id_ed25519` — chave privada.
-- `id_ed25519.pub` — chave pública.
+Procure por pares de arquivos como:
 
-Também podem existir chaves com outros nomes, como `id_rsa` e `id_rsa.pub`.
+- `id_ed25519` (chave privada) e `id_ed25519.pub` (chave pública).
+- `id_rsa` e `id_rsa.pub` (algoritmo mais antigo).
 
-Se já existir uma chave que você deseja utilizar, não é necessário gerar outra automaticamente. Verifique se ela corresponde à sua conta e se você possui a chave privada.
+Se já existir uma chave sua nesse computador e você souber a *passphrase* dela, pode pular para o passo 3. Caso o diretório não exista ou esteja vazio, siga para o próximo passo.
 
-Se não houver uma chave adequada, prossiga para a próxima etapa.
+---
 
-**No Windows:** o comando pode ser executado no Git Bash ou no PowerShell quando o OpenSSH estiver disponível.
+### 2. Gere um novo par de chaves SSH
 
-## 3. Gere um novo par de chaves SSH
-
-Recomenda-se utilizar o algoritmo Ed25519 quando ele for suportado pelo ambiente.
-
-Execute:
+O algoritmo recomendado pelo GitHub é o **Ed25519**, por ser mais seguro e compacto. Execute o comando abaixo substituindo pelo e-mail da sua conta no GitHub:
 
 ```bash
 ssh-keygen -t ed25519 -C "seu-email@example.com"
 ```
 
-Substitua `seu-email@example.com` pelo e-mail associado à sua conta do GitHub.
+O terminal fará duas perguntas:
 
-O terminal solicitará o local para salvar a chave:
-
-```text
-Enter file in which to save the key:
+```console
+Generating public/private ed25519 key pair.
+Enter file in which to save the key (/home/usuario/.ssh/id_ed25519):
 ```
 
-Pressione `Enter` para aceitar o caminho padrão, caso você não tenha uma chave com esse nome.
+1. **Local do arquivo:** pressione `Enter` para aceitar o caminho padrão (`~/.ssh/id_ed25519`).
+2. **Passphrase:** digite uma senha extra para proteger a chave privada caso alguém tenha acesso ao seu computador (ou pressione `Enter` duas vezes se preferir sem passphrase). Ao digitar, os caracteres não aparecem no terminal — isso é normal.
 
-Em seguida, será solicitada uma *passphrase*, que funciona como uma proteção adicional para a chave privada.
-
-Você pode definir uma passphrase segura. Ao digitá-la, os caracteres podem não aparecer no terminal; isso é normal.
-
-Ao finalizar, normalmente serão criados dois arquivos:
+Ao finalizar, dois arquivos serão criados:
 
 ```text
-~/.ssh/id_ed25519
-~/.ssh/id_ed25519.pub
+~/.ssh/id_ed25519       # Chave privada (SECRETA)
+~/.ssh/id_ed25519.pub   # Chave pública (vai para o GitHub)
 ```
 
-O primeiro é a chave privada. O segundo é a chave pública.
+---
 
-## 4. Inicie o agente SSH e adicione a chave
+### 3. Inicie o `ssh-agent` e adicione a chave privada
 
-O agente SSH ajuda a disponibilizar a chave para autenticação sem exigir que você digite a passphrase repetidamente.
+O `ssh-agent` mantém sua chave carregada em memória para que você não precise digitar a *passphrase* a cada comando Git. Siga as instruções do seu sistema operacional:
 
-No Git Bash ou em um terminal Linux com OpenSSH, execute:
+#### Linux ou Git Bash (Windows)
+
+```bash
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+```
+
+#### Windows PowerShell
+
+No Windows, o serviço nativo `ssh-agent` do OpenSSH costuma vir desabilitado por padrão. Abra o PowerShell **como Administrador** na primeira vez para habilitá-lo:
+
+```powershell
+# Verifica o status atual do serviço
+Get-Service ssh-agent
+
+# Configura para iniciar automaticamente e inicia o serviço
+Set-Service -Name ssh-agent -StartupType Automatic
+Start-Service ssh-agent
+```
+
+Depois, em um terminal PowerShell normal, adicione a chave privada:
+
+```powershell
+ssh-add "$HOME\.ssh\id_ed25519"
+```
+
+#### macOS
+
+Inicie o agente em segundo plano:
 
 ```bash
 eval "$(ssh-agent -s)"
 ```
 
-Depois, adicione a chave privada ao agente:
+Para que o macOS lembre automaticamente sua chave e armazene a *passphrase* no Keychain, crie ou edite o arquivo `~/.ssh/config` com o conteúdo abaixo:
 
-```bash
-ssh-add ~/.ssh/id_ed25519
+```text
+Host github.com
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/id_ed25519
 ```
 
-Se você salvou a chave com outro nome ou em outro caminho, ajuste o comando.
+Em seguida, adicione a chave privada ao agente e ao Keychain:
 
-> **Observação sobre o Windows:** a inicialização do agente SSH pode variar conforme o terminal e a configuração do OpenSSH. No PowerShell, o serviço `ssh-agent` pode precisar estar habilitado antes de utilizar `ssh-add`.
+```bash
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+```
 
-## 5. Copie a chave pública
+---
 
-Agora, você precisa copiar a chave pública para cadastrá-la no GitHub.
+### 4. Copie a chave pública
 
-No Git Bash ou Linux, execute:
+Copie o conteúdo completo do arquivo `.pub` para a área de transferência:
+
+**Linux ou Git Bash (exibir no terminal para copiar):**
 
 ```bash
 cat ~/.ssh/id_ed25519.pub
 ```
 
-O terminal exibirá uma linha que começa, normalmente, com `ssh-ed25519`.
+> [!TIP]
+> No **Git Bash (Windows)** você pode copiar direto para a área de transferência com `clip < ~/.ssh/id_ed25519.pub`.
 
-Copie a linha completa, do início ao fim.
-
-No PowerShell do Windows, você também pode utilizar:
+**Windows PowerShell (copiar direto para a área de transferência):**
 
 ```powershell
-Get-Content "$HOME\.ssh\id_ed25519.pub"
+Get-Content "$HOME\.ssh\id_ed25519.pub" | Set-Clipboard
 ```
 
-**Atenção:** copie somente o arquivo terminado em `.pub`. Nunca copie ou envie o conteúdo de `id_ed25519`, que é a chave privada.
+**macOS (copiar direto para a área de transferência):**
 
-## 6. Cadastre a chave pública no GitHub
+```bash
+pbcopy < ~/.ssh/id_ed25519.pub
+```
 
-Siga estas etapas:
+O conteúdo copiado será uma única linha começando com `ssh-ed25519` e terminando com o seu e-mail.
 
-1. Entre na sua conta do [GitHub](https://github.com/).
-2. Clique na sua foto de perfil e abra **Settings**.
-3. No menu lateral, selecione **SSH and GPG keys**.
+---
+
+### 5. Cadastre a chave pública no GitHub
+
+1. Acesse o [GitHub](https://github.com/) e clique na sua foto de perfil (canto superior direito).
+2. Abra **Settings**.
+3. No menu lateral, clique em **SSH and GPG keys**.
 4. Clique em **New SSH key**.
-5. Em **Title**, informe um nome que identifique o computador, como `Notebook pessoal`.
-6. Em **Key type**, selecione `Authentication Key`.
-7. Cole a chave pública no campo **Key**.
-8. Clique em **Add SSH key** e confirme sua identidade, se solicitado.
+5. Em **Title**, dê um nome que identifique a máquina (ex.: `Notebook pessoal` ou `PC trabalho`).
+6. Em **Key type**, mantenha **Authentication Key**.
+7. Em **Key**, cole o conteúdo copiado do arquivo `id_ed25519.pub`.
+8. Clique em **Add SSH key** e confirme sua senha ou autenticação de dois fatores (2FA), se solicitado.
 
-Pronto! A chave pública foi cadastrada na sua conta.
+---
 
-## 7. Teste a conexão com o GitHub
+### 6. Teste a conexão com o GitHub
 
 No terminal, execute:
 
@@ -165,97 +219,82 @@ No terminal, execute:
 ssh -T git@github.com
 ```
 
-Na primeira conexão, pode aparecer uma mensagem perguntando se você confia na autenticidade do servidor.
+Na primeira conexão, o SSH perguntará se você confia no servidor `github.com`. Confira a impressão digital (*fingerprint*) exibida com a lista oficial em [GitHub Docs — Impressões digitais das chaves SSH do GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). Se corresponder, digite `yes` e pressione `Enter`.
 
-Antes de aceitar, confira a impressão digital (*fingerprint*) apresentada com as impressões digitais oficiais publicadas pelo GitHub:
+Uma autenticação bem-sucedida exibe:
 
-https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
-
-Se a impressão digital corresponder, confirme a conexão.
-
-Uma autenticação bem-sucedida apresenta uma mensagem semelhante a:
-
-```text
+```console
 Hi SEU-USUARIO! You've successfully authenticated, but GitHub does not provide shell access.
 ```
 
-O texto informa que a autenticação funcionou. A mensagem sobre *shell access* é esperada: o GitHub permite operações Git autenticadas, mas não oferece um terminal interativo comum por essa conexão.
+> [!NOTE]
+> A frase `GitHub does not provide shell access` é completamente normal e esperada! O GitHub permite comandos Git autenticados via SSH, mas não abre um terminal interativo no servidor.
 
-## 8. Utilize a URL SSH de um repositório
+---
 
-Para clonar um repositório usando SSH:
+### 7. Use a URL SSH (e migre repositórios HTTPS existentes)
 
-1. Abra a página do repositório no GitHub.
-2. Clique em **Code**.
-3. Selecione a opção **SSH**.
-4. Copie a URL apresentada.
+#### Clonando um repositório novo via SSH
 
-Uma URL SSH tem este formato:
-
-```text
-git@github.com:USUARIO/REPOSITORIO.git
-```
-
-Utilize-a no comando:
+1. Na página do repositório no GitHub, clique no botão verde **Code**.
+2. Selecione a aba **SSH** e copie a URL no formato `git@github.com:USUARIO/REPOSITORIO.git`.
+3. Execute no terminal:
 
 ```bash
 git clone git@github.com:USUARIO/REPOSITORIO.git
 ```
 
-Substitua `USUARIO/REPOSITORIO` pelos dados do projeto desejado.
+#### Migrando um repositório já clonado via HTTPS para SSH
 
-**Importante:** a autenticação SSH não concede automaticamente permissão de escrita. Para enviar alterações a um repositório, sua conta precisa ter acesso adequado.
-
-## 9. Problemas comuns
-
-### `Permission denied (publickey)`
-
-Possíveis causas:
-
-- A chave pública não foi cadastrada na conta correta.
-- O agente SSH não está carregando a chave privada.
-- A chave utilizada não corresponde à chave pública cadastrada.
-
-Verifique o agente:
+Se você já tem um repositório clonado usando `https://github.com/...`, não precisa cloná-lo novamente! Basta atualizar a URL do remoto `origin`:
 
 ```bash
-ssh-add -l
+# 1. Verifique a URL atual (provavelmente https://...)
+git remote -v
+
+# 2. Altere o remoto origin para a URL SSH
+git remote set-url origin git@github.com:USUARIO/REPOSITORIO.git
+
+# 3. Confirme a alteração
+git remote -v
 ```
 
-Se nenhuma identidade estiver carregada, adicione sua chave com `ssh-add`.
-
-### `Could not open a connection to your authentication agent`
-
-O agente SSH não está iniciado ou não está acessível no terminal atual.
-
-Inicie-o conforme o ambiente utilizado e tente adicionar a chave novamente.
-
-### A conexão funciona, mas não consigo fazer `push`
-
-A autenticação pode estar correta, mas você pode não ter permissão de escrita no repositório.
-
-Confira se você está utilizando a URL correta, se possui acesso ao projeto e se está trabalhando na branch apropriada.
-
-### Cadastrei a chave na conta errada
-
-Confira a conta GitHub em que a chave foi cadastrada. Se necessário, remova a chave dessa conta e cadastre a chave pública na conta correta.
-
-## ✅ Checklist final
-
-- [ ] Verifiquei se já existia uma chave SSH adequada.
-- [ ] GereI um par de chaves, se necessário.
-- [ ] Mantive a chave privada protegida.
-- [ ] Adicionei a chave pública à conta do GitHub.
-- [ ] Testei a conexão com `ssh -T git@github.com`.
-- [ ] Entendi como clonar um repositório usando SSH.
-
-## 📚 Referências oficiais
-
-- [GitHub Docs — Conectar-se ao GitHub com SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)
-- [GitHub Docs — Gerar uma nova chave SSH e adicioná-la ao agente SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)
-- [GitHub Docs — Adicionar uma nova chave SSH à sua conta do GitHub](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account)
-- [GitHub Docs — Testar sua conexão SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection)
+> [!IMPORTANT]
+> Ter uma chave SSH autenticada comprova **quem você é**, mas não concede automaticamente permissão de escrita em qualquer repositório. Para fazer `push`, sua conta precisa ter permissão de colaborador ou enviar alterações para um fork próprio.
 
 ---
 
-**Próximo passo:** depois de validar este guia, avance para o Guia 02, que demonstrará o fluxo de contribuição em projetos open source usando Fork, branches, `upstream` e Pull Requests.
+## 🧯 Resolução de Problemas Comuns
+
+| Problema | Causa Provável | Como Resolver |
+| --- | --- | --- |
+| `Permission denied (publickey)` | Chave pública não cadastrada na conta certa ou chave privada não carregada no `ssh-agent`. | Rode `ssh-add -l` para ver se a chave está carregada. Se estiver vazia, execute `ssh-add ~/.ssh/id_ed25519` e confirme no GitHub se a `.pub` está cadastrada. |
+| `Could not open a connection to your authentication agent` | O serviço `ssh-agent` não foi iniciado no terminal atual. | No Linux/Git Bash rode `eval "$(ssh-agent -s)"`. No PowerShell rode `Start-Service ssh-agent` (como Admin na primeira vez). |
+| `ssh -T` funciona, mas `git push` pede senha ou falha | O repositório ainda está usando URL HTTPS ou você não tem permissão de escrita. | Confira `git remote -v`. Se mostrar `https://`, migre com `git remote set-url origin git@github.com:USUARIO/REPOSITORIO.git`. |
+| Cadastrei a chave na conta errada | Você estava logado(a) em outra conta GitHub ao adicionar a chave. | Remova a chave em **Settings → SSH and GPG keys** na conta incorreta e cadastre o conteúdo de `id_ed25519.pub` na conta desejada. |
+| Erro `WARNING: UNPROTECTED PRIVATE KEY FILE!` | Permissões muito abertas no arquivo da chave privada (Linux/macOS). | Restrinja as permissões com `chmod 600 ~/.ssh/id_ed25519`. |
+
+---
+
+## ✅ Checklist de Conclusão
+
+- [ ] Verifiquei se já existia uma chave SSH adequada no meu computador.
+- [ ] Gerei um par de chaves Ed25519 e mantive a chave privada (`id_ed25519`) protegida.
+- [ ] Iniciei o `ssh-agent` e adicionei minha chave privada.
+- [ ] Cadastrei a chave pública (`id_ed25519.pub`) na minha conta do GitHub.
+- [ ] Testei a autenticação com `ssh -T git@github.com` e recebi a mensagem de sucesso.
+- [ ] Sei clonar repositórios via SSH e migrar um remoto HTTPS existente com `git remote set-url`.
+
+---
+
+## 📚 Referências
+
+- [GitHub Docs — Conectar-se ao GitHub com SSH](https://docs.github.com/pt/authentication/connecting-to-github-with-ssh)
+- [GitHub Docs — Gerar uma nova chave SSH e adicioná-la ao agente SSH](https://docs.github.com/pt/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)
+- [GitHub Docs — Adicionar uma nova chave SSH à sua conta do GitHub](https://docs.github.com/pt/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account)
+- [GitHub Docs — Testar sua conexão SSH](https://docs.github.com/pt/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection)
+- [GitHub Docs — Impressões digitais das chaves SSH do GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+
+---
+
+[⬅️ Anterior: Índice de Guias](./README.md) | [📚 Índice de Guias](./README.md) | [Próximo: Guia 02 — Contribuindo em Open Source ➡️](./guia-02-contribuindo-em-projeto-open-source-fork-e-pr.md)

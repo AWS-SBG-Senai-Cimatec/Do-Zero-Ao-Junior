@@ -1,64 +1,61 @@
-# Estratégias de Versionamento
+# 06. Estratégias de Versionamento
 
-> **Objetivo:** conhecer as principais estratégias de organização de branches usadas por equipes de software (GitHub Flow, Gitflow e Trunk-based Development), entender quando cada uma faz sentido e como elas se conectam com a Integração Contínua (CI).
+> 📍 **Trilha:** [Módulo 04](../../README.md) › [GitHub](../README.md) › [Conceitos](./README.md)
 
----
+Saber usar `git branch`, `git merge` e Pull Requests é só metade do caminho. Quando várias pessoas desenvolvem no mesmo repositório, a equipe precisa combinar **como** as branches serão organizadas: quais existem permanentemente, de onde nascem, para onde voltam e quando o código vai para produção.
 
-## Para ambientar
-
-Saber usar `git branch`, `git merge` e Pull Requests é só metade do caminho. Quando várias pessoas trabalham ao mesmo tempo, a equipe precisa combinar **como** vai usar as branches: quais existem, de onde nascem, para onde voltam e quando o código vai para produção.
-
-Esse combinado é chamado de **estratégia de versionamento** (ou *branching strategy*). Não existe uma única certa, e a escolha depende do tamanho da equipe, da frequência de entregas e do tipo de produto.
+Esse combinado é chamado de **estratégia de versionamento** (*branching strategy*). Não existe um único modelo ideal — a escolha depende do tamanho da equipe, da frequência de entregas e do tipo de software.
 
 ---
 
 ## 1. GitHub Flow
 
-É o fluxo mais simples e o mais usado em projetos modernos e em times que entregam com frequência. Tem **uma única branch permanente**, a `main`, que deve estar sempre pronta para ir à produção.
+É o fluxo mais simples e um dos mais usados em aplicações web modernas e equipes com entregas frequentes. Possui **uma única branch permanente**, a `main`, que deve estar sempre estável e pronta para deploy.
 
-O ciclo é:
+O ciclo funciona em 6 passos:
 
-1. Criar uma **branch curta** a partir da `main`, com nome descritivo (`feat/04-sub-issue-01-conceitos`).
-2. Fazer commits pequenos na branch.
-3. Abrir uma **Pull Request** o quanto antes.
-4. Passar por **code review** e pelas verificações automáticas.
+1. Criar uma **branch curta** a partir da `main` com nome descritivo (ex.: `feat/tela-login`).
+2. Fazer commits pequenos e focados nessa branch.
+3. Abrir um **Pull Request** assim que houver algo revisável.
+4. Passar por **Code Review** e pelas verificações automáticas (CI).
 5. Fazer o **merge** na `main`.
-6. Fazer o **deploy** (publicação) e apagar a branch.
+6. Realizar o **deploy** e remover a branch temporária.
 
 ```mermaid
 gitGraph
     commit id: "main estável"
-    branch feat/login
-    checkout feat/login
-    commit id: "feat: tela"
-    commit id: "feat: validação"
+    branch feat/tela-login
+    checkout feat/tela-login
+    commit id: "feat: estrutura da tela"
+    commit id: "feat: validação de login"
     checkout main
-    merge feat/login id: "PR aprovada"
+    merge feat/tela-login id: "PR aprovada"
     commit id: "deploy"
 ```
 
-**Quando usar:** times pequenos e médios, aplicações web, entregas contínuas. É o padrão adotado nesta trilha.
+> [!TIP]
+> **Quando usar:** times pequenos e médios, aplicações web e entregas contínuas. É o modelo adotado como padrão nesta trilha.
 
 ---
 
 ## 2. Gitflow
 
-É um modelo clássico, criado em 2010, com **várias branches permanentes** e papéis bem definidos:
+Modelo clássico criado por Vincent Driessen em 2010, baseado em **duas branches permanentes** (`main` e `develop`) e branches de apoio com papéis específicos:
 
 | Branch | Tipo | Função |
-| --- | --- | --- |
-| `main` | Permanente | Guarda apenas versões já lançadas (cada uma marcada com uma tag) |
-| `develop` | Permanente | Reúne o trabalho que está sendo integrado para o próximo lançamento |
-| `feature/*` | Temporária | Nasce da `develop` para desenvolver uma funcionalidade e volta para ela |
+| :--- | :--- | :--- |
+| `main` | Permanente | Guarda apenas versões oficialmente lançadas em produção (marcadas com tags) |
+| `develop` | Permanente | Reúne as funcionalidades integradas para o próximo lançamento |
+| `feature/*` | Temporária | Nasce da `develop` para desenvolver uma funcionalidade e retorna para ela |
 | `release/*` | Temporária | Nasce da `develop` para preparar um lançamento (ajustes finais e testes) |
-| `hotfix/*` | Temporária | Nasce da `main` para corrigir um problema urgente em produção |
+| `hotfix/*` | Temporária | Nasce da `main` para corrigir um bug crítico em produção e volta para `main` e `develop` |
 
 ```mermaid
 gitGraph
     commit id: "v1.0" tag: "v1.0"
     branch develop
     checkout develop
-    commit id: "início"
+    commit id: "início develop"
     branch feature/busca
     checkout feature/busca
     commit id: "feat: busca"
@@ -71,21 +68,28 @@ gitGraph
     merge release/1.1 tag: "v1.1"
     checkout develop
     merge release/1.1
+    checkout main
+    branch hotfix/erro-login
+    checkout hotfix/erro-login
+    commit id: "fix: corrige login"
+    checkout main
+    merge hotfix/erro-login tag: "v1.1.1"
+    checkout develop
+    merge hotfix/erro-login
 ```
 
-**Quando é usado:** softwares com **versões lançadas em datas definidas** e várias versões mantidas ao mesmo tempo, como aplicativos instalados, bibliotecas e sistemas embarcados.
+**Quando faz sentido:** softwares com **versões lançadas em datas planejadas** e múltiplas versões mantidas em paralelo (como aplicativos desktop, bibliotecas versionadas ou sistemas embarcados).
 
-**Por que times modernos evitam o excesso:** com tantas branches de longa duração, o código demora para se integrar, os conflitos de merge crescem e a quantidade de "cerimônia" (release, hotfix, merge duplo em `main` e `develop`) atrasa as entregas. Para quem faz deploy várias vezes ao dia, esse peso quase nunca compensa.
-
-> O próprio autor do Gitflow recomenda, em uma nota no artigo original, que times que fazem entrega contínua em aplicações web adotem fluxos mais simples, como o GitHub Flow.
+> [!NOTE]
+> O próprio autor do Gitflow (Vincent Driessen) adicionou uma nota de reflexão ao artigo original recomendando que equipes que praticam entrega contínua em aplicações web adotem fluxos mais simples, como o **GitHub Flow**, evitando a sobrecarga de branches de longa duração.
 
 ---
 
 ## 3. Trunk-based Development
 
-Aqui a ideia é ainda mais radical: todo mundo trabalha em cima de **uma única linha principal**, o *trunk* (na prática, a `main`). As branches, quando existem, são **ultracurtas** (de horas a no máximo um ou dois dias) e voltam logo para o tronco.
+Nesta abordagem, toda a equipe integra continuamente em **uma única linha principal**, o *trunk* (`main`). Quando branches são usadas, elas são **ultracurtas** (duram horas ou, no máximo, 1 a 2 dias) e retornam rapidamente para a `main`.
 
-O desafio é integrar código ainda **incompleto** sem quebrar a produção. Para isso entram as **feature flags** (ou *feature toggles*): o código novo é enviado já desligado e só é ativado quando estiver pronto.
+Para permitir que código ainda incompleto seja integrado sem afetar os usuários finais, utilizam-se **feature flags** (*feature toggles*): o recurso entra desligado em produção e só é ativado quando estiver validado.
 
 ```python
 if feature_flags.is_enabled("novo_checkout"):
@@ -94,56 +98,64 @@ else:
     mostrar_checkout_atual()
 ```
 
-Vantagens: integração constante, poucos conflitos e entrega muito rápida. Em contrapartida, exige **bons testes automatizados**, uma cultura madura de revisão e disciplina com as flags (removê-las quando deixam de ser úteis).
+> [!WARNING]
+> O Trunk-based Development reduz drasticamente conflitos de merge e acelera entregas, mas **exige** uma suíte sólida de testes automatizados, CI rápido e disciplina para remover feature flags antigas depois que o recurso é estabilizado.
 
 ---
 
-## 4. Comparando as estratégias
+## 4. Comparativo entre as Estratégias
 
-| Característica | GitHub Flow | Gitflow | Trunk-based |
-| --- | --- | --- | --- |
-| **Branches permanentes** | 1 (`main`) | 2 ou mais (`main` e `develop`) | 1 (`main`/trunk) |
+| Característica | GitHub Flow | Gitflow | Trunk-based Development |
+| :--- | :--- | :--- | :--- |
+| **Branches permanentes** | 1 (`main`) | 2 (`main` e `develop`) | 1 (`main` / trunk) |
 | **Duração das branches** | Curta (dias) | Variável (pode ser longa) | Ultracurta (horas) |
-| **Frequência de deploy** | Alta | Planejada por release | Muito alta |
-| **Complexidade** | Baixa | Alta | Baixa, mas exige maturidade |
-| **Bom para** | Web, times pequenos e médios | Versões lançadas por datas | Times com CI/CD maduro |
+| **Frequência de deploy** | Alta | Planejada por release | Muito alta (contínua) |
+| **Complexidade** | Baixa | Alta | Baixa na estrutura, alta em maturidade de testes |
+| **Indicado para** | Aplicações web, times pequenos e médios | Produtos com releases agendadas e múltiplas versões | Times com CI/CD maduro e testes automatizados fortes |
 
 ---
 
 ## 5. Conexão com a Integração Contínua (CI)
 
-A **Integração Contínua** consiste em rodar, **automaticamente**, build e testes a cada alteração enviada. No GitHub, isso costuma ser feito com o **GitHub Actions**.
+A **Integração Contínua (CI)** executa automaticamente build, linter e testes a cada alteração enviada ao repositório (no GitHub, normalmente via [GitHub Actions](../recursos/01-actions.md)).
 
 A estratégia de branches define **quando** o pipeline roda e **o que** ele protege:
 
-- No **GitHub Flow**, o pipeline roda em cada Pull Request e na `main`. Com uma **Branch Protection Rule** exigindo os *status checks*, o merge só acontece se os testes passarem.
-- No **Gitflow**, é comum ter pipelines diferentes para `develop` (testes de integração) e `release/*` (testes completos e geração do pacote).
-- No **Trunk-based**, o CI é o ponto central: como todos integram o tempo todo, um pipeline rápido e confiável é o que mantém o tronco sempre saudável.
+- No **GitHub Flow**, o CI roda em cada Pull Request e na `main`. Com regras de proteção exigindo *status checks*, o merge só acontece se tudo passar.
+- No **Gitflow**, costuma haver pipelines distintos para `develop` (testes de integração) e `release/*` (testes completos e empacotamento).
+- No **Trunk-based**, o CI é o coração do fluxo: como todo mundo integra o tempo todo, um pipeline rápido e confiável é indispensável para manter a `main` saudável.
 
 ```mermaid
 flowchart LR
     A["Push ou Pull Request"] --> B["Pipeline de CI"]
     B --> C{"Testes passaram?"}
-    C -->|"Sim"| D["Merge liberado"]
-    C -->|"Não"| E["Corrigir e enviar novo commit"]
+    C -- "Sim" --> D["Merge liberado"]
+    C -- "Não" --> E["Corrigir e enviar novo commit"]
     E --> A
     D --> F["Deploy"]
 ```
 
 ---
 
-## 6. Exemplo prático
+## 6. Exemplo Prático de Escolha
 
-Um time de 5 pessoas mantém um site que recebe atualizações toda semana. Qual estratégia escolher?
+Um time de 5 pessoas mantém uma aplicação web que recebe melhorias toda semana, com apenas um ambiente de produção e sem necessidade de sustentar versões antigas em paralelo.
 
-- O site tem **um único ambiente de produção** e sem várias versões convivendo.
-- As entregas são **frequentes** e não dependem de datas fixas.
-
-A escolha mais natural é o **GitHub Flow**: `main` protegida, branches curtas, Pull Request com revisão e CI obrigatório. Se o time crescer e o pipeline ficar muito confiável, vale evoluir para o Trunk-based com feature flags.
+A escolha mais natural é o **GitHub Flow**: `main` protegida, branches curtas (`feat/...`, `fix/...`), Pull Request com revisão e CI obrigatório. Caso o time cresça e alcance alta cobertura de testes automatizados, pode evoluir gradualmente para **Trunk-based Development** com feature flags.
 
 ---
 
-## Referências
+## ✅ Checklist de Revisão
+
+- [ ] Entendo o ciclo completo do **GitHub Flow** e por que ele é ideal para entregas frequentes.
+- [ ] Sei o papel das branches `main`, `develop`, `feature/*`, `release/*` e `hotfix/*` no **Gitflow**.
+- [ ] Compreendo como o **Trunk-based Development** usa branches ultracurtas e **feature flags**.
+- [ ] Consigo comparar as três estratégias e justificar qual se encaixa melhor em um cenário real.
+- [ ] Entendo como o **CI** protege a branch principal dentro da estratégia escolhida.
+
+---
+
+## 📚 Referências
 
 - [GitHub Docs: GitHub Flow](https://docs.github.com/pt/get-started/using-github/github-flow)
 - [Vincent Driessen: A successful Git branching model (Gitflow)](https://nvie.com/posts/a-successful-git-branching-model/)
@@ -152,4 +164,4 @@ A escolha mais natural é o **GitHub Flow**: `main` protegida, branches curtas, 
 
 ---
 
-[← Anterior: 05 - Code Review](05-code-review.md) | [Próximo: 07 - GitHub Flavored Markdown →](07-github-flavored-markdown.md)
+[⬅️ Anterior: 05. Code Review](05-code-review.md) | [📚 Índice](./README.md) | [Próximo: 07. GitHub Flavored Markdown ➡️](07-github-flavored-markdown.md)

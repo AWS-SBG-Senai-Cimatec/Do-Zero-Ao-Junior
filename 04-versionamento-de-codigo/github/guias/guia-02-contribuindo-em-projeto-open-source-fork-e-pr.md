@@ -1,159 +1,114 @@
-# Guia 02 — Contribuindo em projetos Open Source: Fork e Pull Request
+# Guia 02: Contribuindo em Projetos Open Source com Fork e Pull Request
 
-## 🎯 Objetivo
+> 📍 **Trilha:** [Módulo 04](../../README.md) › [GitHub](../README.md) › [Guias Práticos](./README.md)
 
-Aprender o fluxo de contribuição para projetos Open Source no GitHub, desde a criação de um fork até a abertura de um Pull Request (PR).
+## 🎯 Cenário, Objetivos e Pré-requisitos
+
+### Cenário
+
+Você encontrou um projeto Open Source interessante no GitHub e percebeu um erro de documentação ou uma pequena melhoria que gostaria de enviar. Como você não faz parte da equipe mantenedora, não tem permissão para fazer `git push` direto no repositório original — e é exatamente para isso que existe o fluxo de **Fork + Pull Request**.
+
+### Objetivos
 
 Ao final deste guia, você será capaz de:
 
-- Entender a diferença entre repositório original e fork.
-- Clonar seu fork para o computador.
-- Configurar o repositório original como `upstream`.
-- Criar uma branch para suas alterações.
-- Realizar commits e enviar alterações ao seu fork.
-- Abrir um Pull Request para propor suas mudanças ao projeto original.
+- Diferenciar repositório original, fork, clone, branch, commit e Pull Request.
+- Encontrar boas tarefas iniciais (como issues marcadas com `good first issue`).
+- Criar um fork, cloná-lo via SSH e configurar o remoto `upstream`.
+- Criar uma branch isolada, registrar commits e abrir um Pull Request bem descrito.
+- Manter seu fork sincronizado tanto pela interface web (**Sync fork**) quanto pelo terminal.
 
-## 📋 Pré-requisitos
+### Pré-requisitos
 
-Antes de começar, tenha:
+- Chave SSH configurada no GitHub ([Guia 01: Configurando uma Chave SSH do Zero](./guia-01-configurando-chave-ssh-do-zero.md)).
+- Conhecimento conceitual de [Fork](../conceitos/04-fork.md), [Pull Requests](../conceitos/03-pull-requests.md) e [Remotos (`git remote`)](../../git/comandos/sincronizacao/01-git-remote.md).
+- Familiaridade básica com commits e branches.
 
-- Uma conta no [GitHub](https://github.com/).
-- Git instalado e configurado no computador.
-- Conhecimentos básicos de terminal, commits e branches.
-- Acesso a um repositório público no qual você deseja praticar.
+---
 
-Confira a instalação do Git:
+## 🗺️ Visão Geral do Fluxo
 
-```bash
-git --version
-```
-
-## 1. Entendendo o fluxo de contribuição
-
-Open Source é um modelo de desenvolvimento no qual o código-fonte de um projeto pode ser disponibilizado para estudo, uso ou contribuição, conforme sua licença.
-
-Em muitos projetos, colaboradores externos não possuem permissão para modificar diretamente o repositório original. Por isso, o GitHub oferece o mecanismo de **Fork**.
-
-Um fork é uma cópia de um repositório hospedada na sua conta ou em uma organização. Ele permite que você trabalhe de forma independente e proponha alterações ao projeto original por meio de um Pull Request.
-
-### Fork, clone e branch: qual é a diferença?
+Open Source é um modelo de desenvolvimento no qual o código-fonte é aberto para estudo, uso e contribuição conforme sua licença.
 
 | Conceito | O que significa |
-|---|---|
-| **Repositório original** | Projeto mantido pela comunidade ou pelos responsáveis. |
-| **Fork** | Cópia do repositório hospedada em outra conta ou organização. |
-| **Clone** | Cópia local de um repositório no seu computador. |
+| --- | --- |
+| **Repositório original** | Projeto mantido pela comunidade ou pelos responsáveis (`upstream`). |
+| **Fork** | Cópia do repositório hospedada na sua própria conta do GitHub (`origin`). |
+| **Clone** | Cópia local do repositório baixada para o seu computador. |
 | **Branch** | Linha de desenvolvimento isolada dentro de um repositório. |
-| **Commit** | Registro de um conjunto de alterações. |
-| **Pull Request (PR)** | Proposta para revisar e integrar alterações em outra branch ou repositório. |
+| **Commit** | Registro de um conjunto coeso de alterações no histórico. |
+| **Pull Request (PR)** | Proposta formal para revisar e integrar suas alterações no projeto original. |
 
-Pense no repositório original como um livro publicado. O fork é uma cópia sobre a qual você pode trabalhar, o clone é a cópia que você leva para seu computador e o Pull Request é a proposta que você apresenta ao responsável pela publicação.
+Pense no **repositório original** como um **livro publicado**. O **fork** é a sua cópia pessoal sobre a qual você tem liberdade para rabiscar e propor melhorias; o **clone** é a cópia que você leva para a sua mesa (computador); e o **Pull Request** é a carta formal sugerindo suas correções para a editora responsável pela publicação.
 
-### Visão geral do fluxo
-
-```text
-Repositório original
-        |
-        v
-      Fork
-        |
-        v
-      Clone
-        |
-        v
-Criar uma branch
-        |
-        v
-Editar arquivos
-        |
-        v
-Commit + Push
-        |
-        v
-Pull Request
-        |
-        v
-Revisão e possível integração
+```mermaid
+flowchart TD
+    A["Repositório original (upstream)"] --> B["Criar Fork na sua conta (origin)"]
+    B --> C["Clonar o Fork para o computador"]
+    C --> D["Configurar remoto upstream"]
+    D --> E["Criar uma branch de trabalho"]
+    E --> F["Editar arquivos e revisar com git diff"]
+    F --> G["Commit e git push para origin"]
+    G --> H["Abrir Pull Request no repositório original"]
+    H --> I["Code Review e possível integração"]
 ```
 
-O Pull Request não garante que as alterações serão aceitas. Os responsáveis pelo projeto podem solicitar ajustes, aprovar ou fechar a proposta.
+> [!NOTE]
+> Abrir um Pull Request não garante integração imediata. Os mantenedores podem pedir ajustes, fazer perguntas, aprovar ou fechar a proposta conforme as diretrizes do projeto.
 
-## 2. Escolha um repositório para praticar
+---
 
-Para este tutorial, escolha um repositório público que aceite contribuições.
+## 🛠️ Passo a Passo Prático
 
-Você pode utilizar um projeto de demonstração ou um projeto real cuja documentação permita contribuições.
+### 1. Escolha um repositório e uma contribuição
 
-Antes de começar:
+Antes de alterar qualquer arquivo em um projeto público:
 
-1. Leia o `README.md`.
-2. Consulte o arquivo `CONTRIBUTING.md`, caso exista.
-3. Verifique as Issues abertas e as orientações para colaboradores.
-4. Confira a licença e as regras do projeto.
-5. Escolha uma contribuição pequena e útil, como corrigir um erro de digitação ou melhorar uma explicação.
+1. Leia o `README.md` e o arquivo `CONTRIBUTING.md` (se existir).
+2. Verifique a licença e o código de conduta do projeto.
+3. Acesse a aba **Issues** e filtre pela label `good first issue` — ela é usada pela comunidade para sinalizar tarefas acolhedoras e bem delimitadas para quem está contribuindo pela primeira vez.
+4. Comece com uma contribuição pequena e útil, como corrigir um erro de digitação, atualizar um exemplo ou melhorar uma explicação.
 
-**Boa prática:** antes de iniciar uma mudança significativa, comente na Issue correspondente ou converse com os mantenedores para verificar se a proposta faz sentido.
+> [!TIP]
+> Antes de investir tempo em uma alteração grande, comente na Issue perguntando se você pode assumir a tarefa. Isso evita trabalho duplicado e alinha expectativas com os mantenedores.
 
-## 3. Crie um fork
+---
 
-Na página do repositório escolhido:
+### 2. Crie um fork
 
-1. Clique em **Fork**, na parte superior direita.
-2. Selecione sua conta como destino.
-3. Mantenha o nome sugerido ou escolha outro, se necessário.
+Na página do repositório original no GitHub:
+
+1. Clique no botão **Fork** (canto superior direito).
+2. Escolha sua conta pessoal em **Owner**.
+3. Mantenha o nome do repositório (ou ajuste se necessário) e marque **Copy the `main` branch only**.
 4. Clique em **Create fork**.
 
-Após a criação, você terá uma cópia do projeto na sua conta.
+Se o projeto original for `github.com/comunidade/projeto`, seu fork ficará em `github.com/SEU-USUARIO/projeto`.
 
-Por exemplo, se o original for:
+---
 
-```text
-github.com/comunidade/projeto
-```
+### 3. Clone seu fork para o computador
 
-O fork poderá ser:
-
-```text
-github.com/seu-usuario/projeto
-```
-
-Os nomes são ilustrativos; substitua-os pelos dados reais do projeto.
-
-## 4. Clone seu fork para o computador
-
-Abra a página do seu fork, clique em **Code**, selecione a opção HTTPS e copie a URL.
-
-No terminal, execute:
+Na página do **seu fork**, clique em **Code**, selecione a aba **SSH** e copie a URL. No terminal, execute:
 
 ```bash
-git clone https://github.com/SEU-USUARIO/REPOSITORIO.git
-```
-
-Entre no diretório criado:
-
-```bash
+git clone git@github.com:SEU-USUARIO/REPOSITORIO.git
 cd REPOSITORIO
-```
-
-Para conferir a situação do repositório:
-
-```bash
 git status
 ```
 
-O comando `git clone` baixa o histórico e os arquivos do repositório para o computador. Já o `git status` mostra a situação atual da sua cópia local.
+> [!NOTE]
+> Este guia usa URLs **SSH** (configuradas no [Guia 01](./guia-01-configurando-chave-ssh-do-zero.md)). Caso ainda não tenha configurado SSH, você pode usar a URL HTTPS (`https://github.com/SEU-USUARIO/REPOSITORIO.git`) como alternativa.
 
-## 5. Configure o repositório original como upstream
+---
 
-Após clonar seu fork, o Git normalmente configura um remoto chamado `origin`, que aponta para o fork.
+### 4. Configure o repositório original como `upstream`
 
-Para também acompanhar o repositório original, adicione um segundo remoto chamado `upstream`.
+Ao clonar seu fork, o Git cria automaticamente o remoto `origin` apontando para o seu fork. Agora adicione um segundo remoto chamado `upstream` apontando para o repositório original:
 
 ```bash
-git remote add upstream https://github.com/PROPRIETARIO-ORIGINAL/REPOSITORIO.git
+git remote add upstream git@github.com:PROPRIETARIO-ORIGINAL/REPOSITORIO.git
 ```
-
-Substitua a URL pelo endereço HTTPS do repositório original.
 
 Confira os remotos configurados:
 
@@ -161,234 +116,157 @@ Confira os remotos configurados:
 git remote -v
 ```
 
-A saída será semelhante a:
+Saída esperada:
 
-```text
-origin    https://github.com/SEU-USUARIO/REPOSITORIO.git (fetch)
-origin    https://github.com/SEU-USUARIO/REPOSITORIO.git (push)
-upstream  https://github.com/PROPRIETARIO-ORIGINAL/REPOSITORIO.git (fetch)
-upstream  https://github.com/PROPRIETARIO-ORIGINAL/REPOSITORIO.git (push)
+```console
+origin    git@github.com:SEU-USUARIO/REPOSITORIO.git (fetch)
+origin    git@github.com:SEU-USUARIO/REPOSITORIO.git (push)
+upstream  git@github.com:PROPRIETARIO-ORIGINAL/REPOSITORIO.git (fetch)
+upstream  git@github.com:PROPRIETARIO-ORIGINAL/REPOSITORIO.git (push)
 ```
 
-### Qual é a função de cada remoto?
+- `origin`: seu fork (para onde você faz `push`).
+- `upstream`: repositório original (de onde você busca atualizações com `fetch`).
 
-- `origin`: aponta para o seu fork. É para ele que você enviará sua branch.
-- `upstream`: aponta para o repositório original. É usado para buscar atualizações do projeto.
+---
 
-Esses nomes são convenções comuns; eles identificam remotos configurados no seu ambiente Git.
+### 5. Atualize a `main` e crie uma branch de trabalho
 
-## 6. Atualize sua branch principal e crie uma branch de trabalho
-
-Antes de começar uma contribuição, é uma boa prática buscar as atualizações do repositório original.
+Garanta que sua branch principal está sincronizada com o projeto original antes de criar sua branch:
 
 ```bash
 git fetch upstream
-```
-
-Se a branch principal do projeto se chama `main`, atualize sua branch local:
-
-```bash
 git switch main
 git merge upstream/main
 ```
 
-> **Atenção:** esses comandos pressupõem que a branch principal se chama `main` e que você não tem alterações locais pendentes. Se houver mudanças não commitadas, verifique e preserve seu trabalho antes de atualizar.
-
-Agora crie uma branch específica para sua contribuição:
+Agora crie uma branch específica para a sua contribuição:
 
 ```bash
 git switch -c docs/corrige-documentacao
 ```
 
-Use um nome que descreva a mudança. Exemplos:
+Use nomes curtos e descritivos, como `docs/corrige-readme`, `fix/corrige-link-quebrado` ou `feat/adiciona-exemplo`.
 
-- `docs/corrige-readme`
-- `fix/corrige-link-quebrado`
-- `feat/adiciona-exemplo`
+> [!IMPORTANT]
+> Nunca faça alterações diretamente na branch `main` do seu fork. Trabalhar em uma branch separada mantém seu fork limpo para futuras contribuições e facilita a revisão.
 
-Evite fazer suas alterações diretamente na branch `main`. Uma branch separada facilita a revisão e mantém o trabalho organizado.
+---
 
-## 7. Faça as alterações e revise o resultado
+### 6. Faça as alterações, revise e faça commit
 
-Edite os arquivos necessários utilizando seu editor de código.
-
-Depois, confira o estado do repositório:
+Edite os arquivos no seu editor de código e revise tudo antes de registrar o commit:
 
 ```bash
 git status
-```
-
-Para visualizar as diferenças dos arquivos modificados:
-
-```bash
 git diff
 ```
 
-Se você estiver corrigindo um erro de documentação, por exemplo, confira se:
-
-- A informação está correta.
-- Os comandos podem ser reproduzidos.
-- Os links funcionam.
-- A formatação Markdown está consistente.
-- A alteração respeita as orientações do projeto.
-
-## 8. Registre suas alterações com um commit
-
-Adicione ao staging apenas os arquivos que fazem parte da sua contribuição.
-
-Para adicionar um arquivo específico:
+Adicione apenas os arquivos relacionados à sua contribuição, confira o que está no *staging* e crie o commit:
 
 ```bash
 git add caminho/do/arquivo.md
-```
-
-Confira o que será incluído:
-
-```bash
 git diff --staged
+git commit -m "docs: corrige exemplo de instalacao no README"
 ```
 
-Crie o commit:
+---
 
-```bash
-git commit -m "docs: corrige exemplo no README"
-```
-
-A mensagem é apenas um exemplo. Adapte-a ao conteúdo real da sua alteração.
-
-Um bom commit descreve a mudança de maneira clara e objetiva.
-
-## 9. Envie sua branch para o fork
-
-Envie sua branch para o remoto `origin`:
+### 7. Envie sua branch para o fork (`origin`)
 
 ```bash
 git push -u origin docs/corrige-documentacao
 ```
 
-A opção `-u` configura a associação entre a branch local e a branch remota, facilitando os próximos comandos `git push` e `git pull`.
-
-Após o envio, abra seu fork no GitHub e confira se a branch e o commit aparecem corretamente.
-
-## 10. Abra um Pull Request
-
-Com a branch enviada, você pode propor a integração das suas alterações ao projeto original.
-
-1. Acesse seu fork no GitHub.
-2. Abra a opção **Contribute** ou **Pull requests**, conforme a interface disponível.
-3. Inicie a criação de um Pull Request.
-4. Confira o repositório de destino (*base repository*) e a branch de destino (*base branch*).
-5. Confira seu fork como origem (*head repository*) e sua branch como origem das alterações (*compare branch*).
-6. Revise a lista de arquivos e o diff.
-7. Escreva um título claro e uma descrição explicando o que mudou e por quê.
-8. Clique em **Create pull request**.
-
-Exemplo de título:
-
-```text
-docs: corrige exemplo de instalação no README
-```
-
-Exemplo de descrição:
-
-```markdown
-## Objetivo
-Corrigir o exemplo de instalação apresentado na documentação.
-
-## Alterações
-- Atualização do comando de instalação.
-- Revisão da explicação correspondente.
-
-## Validação
-- Comando conferido conforme as instruções do projeto.
-- Links e formatação revisados.
-```
-
-Adapte a descrição à sua contribuição real. Não declare testes realizados que você não executou.
-
-### O que acontece depois?
-
-Os responsáveis pelo projeto podem:
-
-- Revisar e aprovar a mudança.
-- Solicitar alterações.
-- Deixar comentários ou perguntas.
-- Integrar o Pull Request.
-- Fechar a proposta sem integrá-la.
-
-Se forem solicitados ajustes, faça as mudanças na mesma branch e envie novos commits. Eles serão incluídos no Pull Request aberto, desde que a branch de origem continue sendo a mesma.
-
-## 11. Mantenha seu fork atualizado
-
-Enquanto você trabalha, o repositório original pode receber novos commits. Para buscar essas atualizações:
-
-```bash
-git fetch upstream
-```
-
-Para atualizar sua branch principal local:
-
-```bash
-git switch main
-git merge upstream/main
-```
-
-Se for necessário atualizar a branch principal do seu fork no GitHub, envie as alterações para `origin`:
-
-```bash
-git push origin main
-```
-
-**Importante:** antes de atualizar ou integrar branches, confira se existem alterações locais ou commits próprios que precisam ser preservados. Em projetos com regras específicas de sincronização, siga as instruções dos mantenedores.
-
-## 12. Problemas comuns
-
-### `remote upstream already exists`
-
-O remoto `upstream` já está configurado. Confira os remotos:
-
-```bash
-git remote -v
-```
-
-Se a URL estiver correta, não é necessário adicioná-lo novamente.
-
-### `Repository not found`
-
-Confira a URL utilizada, o nome do proprietário e o nome do repositório. Se o projeto for privado, verifique também se sua conta possui acesso.
-
-### `Permission denied` ou falha ao fazer push
-
-Verifique se você está enviando a branch para seu próprio fork, se a autenticação está configurada e se a URL do remoto `origin` está correta.
-
-### O Pull Request mostra alterações que não deveriam estar ali
-
-Confira a branch de origem, a branch de destino e o diff do Pull Request. Uma branch criada a partir de outra branch com alterações alheias pode levar commits extras para a proposta.
-
-### Surgiram conflitos
-
-Busque as atualizações do repositório original e avalie a forma correta de integrá-las à sua branch. Resolva os conflitos com cuidado e teste o resultado antes de enviar novas alterações.
-
-## ✅ Checklist final
-
-- [ ] Li as orientações do projeto.
-- [ ] Criei um fork do repositório original.
-- [ ] Clonei meu fork para o computador.
-- [ ] Configurei e verifiquei o remoto `upstream`.
-- [ ] Criei uma branch para minha contribuição.
-- [ ] Revisei as alterações antes de fazer o commit.
-- [ ] Enviei a branch para `origin`.
-- [ ] Conferi o destino e o diff do Pull Request.
-- [ ] Descrevi as alterações com clareza.
-
-## 📚 Referências oficiais
-
-- [GitHub Docs — Sobre forks](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks)
-- [GitHub Docs — Criar um fork de um repositório](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)
-- [GitHub Docs — Configurar um remoto para um fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/configuring-a-remote-repository-for-a-fork)
-- [GitHub Docs — Criar um Pull Request a partir de um fork](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request-from-a-fork)
-- [GitHub Docs — Sincronizar um fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork)
+A flag `-u` vincula sua branch local à branch remota no seu fork. Se você precisar enviar novos commits depois de receber feedback, bastará executar `git push`.
 
 ---
 
-**Próximo passo:** no Guia 03, vamos aplicar conceitos de branches, commits e Pull Requests em um fluxo de trabalho de equipe com GitHub Flow.
+### 8. Abra o Pull Request
+
+1. Acesse a página do seu fork no GitHub.
+2. Clique no banner **Compare & pull request** (ou em **Contribute → Open pull request**).
+3. Confira com atenção os quatro seletores no topo:
+   - **base repository:** `PROPRIETARIO-ORIGINAL/REPOSITORIO` | **base:** `main`
+   - **head repository:** `SEU-USUARIO/REPOSITORIO` | **compare:** `docs/corrige-documentacao`
+4. Revise a lista de arquivos alterados e o diff.
+5. Escreva um título claro e uma descrição objetiva explicando **o quê** mudou e **por quê**.
+6. Clique em **Create pull request**.
+
+Exemplo de descrição de PR:
+
+```markdown
+## Objetivo
+Corrigir o exemplo de instalação apresentado na documentação inicial.
+
+## Alterações
+- Atualização do comando de instalação no `README.md`.
+- Revisão dos links da seção de primeiros passos.
+
+## Validação
+- Comando testado localmente no terminal.
+- Links e formatação Markdown conferidos.
+```
+
+Se os mantenedores solicitarem ajustes durante o Code Review, basta fazer as edições **na mesma branch local**, criar um novo commit e rodar `git push`. O Pull Request aberto será atualizado automaticamente.
+
+---
+
+### 9. Mantenha seu fork atualizado
+
+Enquanto você contribui, o projeto original continua recebendo commits. Você pode manter seu fork sincronizado de duas formas:
+
+#### Pela interface web (mais rápido)
+
+1. Abra a página principal do seu fork no GitHub.
+2. Clique no botão **Sync fork** (logo acima da lista de arquivos).
+3. Clique em **Update branch**.
+4. No terminal local, puxe a atualização para sua máquina com `git switch main` e `git pull origin main`.
+
+#### Pelo terminal (usando `upstream`)
+
+```bash
+git fetch upstream
+git switch main
+git merge upstream/main
+git push origin main
+```
+
+---
+
+## 🧯 Resolução de Problemas Comuns
+
+| Problema | Causa Provável | Como Resolver |
+| --- | --- | --- |
+| `remote upstream already exists` | O remoto `upstream` já foi adicionado anteriormente. | Verifique com `git remote -v`. Se a URL estiver errada, corrija com `git remote set-url upstream <URL>`. |
+| `Repository not found` | Erro de digitação na URL ou repositório privado sem acesso. | Confira o usuário, o nome do repositório e se a chave SSH está autenticada (`ssh -T git@github.com`). |
+| `Permission denied` ao fazer `push` | Tentativa de fazer `push` direto para `upstream` em vez de `origin`. | Confirme que está executando `git push -u origin <sua-branch>` e que `origin` aponta para o seu fork. |
+| PR mostra commits que não deveriam estar lá | A branch foi criada a partir de outra branch de trabalho em vez da `main` atualizada. | Crie uma nova branch a partir da `main` sincronizada com `upstream/main` e leve apenas as suas alterações. |
+| Surgiram conflitos no Pull Request | A `main` do projeto original alterou as mesmas linhas que você editou. | Siga o passo a passo do [Guia 05: Resolvendo Conflitos de PR no GitHub](./guia-05-resolvendo-conflitos-de-pr-no-github.md). |
+
+---
+
+## ✅ Checklist de Conclusão
+
+- [ ] Li o `README.md` e as orientações de contribuição (`CONTRIBUTING.md`) do projeto.
+- [ ] Criei um fork do repositório original na minha conta do GitHub.
+- [ ] Clonei o fork usando SSH e configurei o remoto `upstream`.
+- [ ] Atualizei minha branch `main` e criei uma branch específica para minha contribuição.
+- [ ] Revisei as alterações com `git diff` antes de fazer commit.
+- [ ] Enviei minha branch para `origin` com `git push -u origin <branch>`.
+- [ ] Conferi base, compare e diff antes de abrir o Pull Request com descrição clara.
+- [ ] Sei sincronizar meu fork usando **Sync fork** ou `git fetch upstream`.
+
+---
+
+## 📚 Referências
+
+- [GitHub Docs — Sobre forks](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks)
+- [GitHub Docs — Criar um fork de um repositório](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo)
+- [GitHub Docs — Configurar um repositório remoto para um fork](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/configuring-a-remote-repository-for-a-fork)
+- [GitHub Docs — Criar uma pull request de um fork](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork)
+- [GitHub Docs — Sincronizar um fork](https://docs.github.com/pt/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork)
+
+---
+
+[⬅️ Anterior: Guia 01 — Configurando Chave SSH](./guia-01-configurando-chave-ssh-do-zero.md) | [📚 Índice de Guias](./README.md) | [Próximo: Guia 03 — GitHub Flow na Prática ➡️](./guia-03-fluxo-em-equipe-github-flow-na-pratica.md)

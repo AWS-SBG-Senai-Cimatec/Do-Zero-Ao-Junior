@@ -1,129 +1,159 @@
-# `git reset`
+# 02. git reset — Movendo a Referência da Branch no Histórico
 
-O `git reset` é utilizado para mover a referência da branch para outro commit. Dependendo da opção escolhida, ele também pode modificar o índice (*staging area*) e o diretório de trabalho.
+> 📍 **Trilha:** [Módulo 04](../../../README.md) › [Git](../../README.md) › [Comandos](../README.md) › [Histórico e Ajustes](./README.md)
 
-É útil quando você deseja corrigir um commit local, reorganizar alterações ou voltar para um ponto anterior do histórico.
+## 🎯 O que faz
 
-## 1. Entendendo o conceito
+O `git reset` move o ponteiro da sua branch atual (`HEAD`) para outro commit do histórico. Dependendo da flag escolhida (`--soft`, `--mixed` ou `--hard`), ele também decide o que fazer com a área de preparação (*staging area*) e com os arquivos do seu diretório de trabalho (*working tree*).
 
-Imagine que o histórico do Git é como um caderno em que cada commit registra uma etapa do seu projeto. O `git reset` permite voltar a referência da branch para uma etapa anterior.
+> 💡 **Analogia — Voltando Páginas no Caderno:**
+> Imagine que o histórico do Git é um caderno onde cada commit é uma página registrada. O `git reset` volta o marcador da página atual para uma etapa anterior. Mas voltar o marcador não significa necessariamente rasgar o que você escreveu: você escolhe se quer manter o texto pronto para reenviar (`--soft`), deixá-lo solto como rascunho (`--mixed`) ou apagar tudo e voltar exatamente àquela página (`--hard`).
 
-Entretanto, voltar a referência não significa necessariamente apagar todas as alterações. O resultado depende da opção utilizada.
+---
 
-O Git trabalha com três elementos importantes:
-
-- **Histórico de commits:** registra as versões salvas do projeto.
-- **Índice (*staging area*):** reúne as alterações preparadas para o próximo commit.
-- **Diretório de trabalho (*working tree*):** contém os arquivos que você está editando.
-
-## 2. Como funciona
-
-A sintaxe básica é:
+## 🛠️ Sintaxe e Flags Essenciais
 
 ```bash
-git reset [opção] <commit>
+git reset [--soft | --mixed | --hard] <commit>
 ```
 
-O argumento `<commit>` indica o ponto do histórico para o qual a referência da branch será movida.
+| Opção / Flag | Move o `HEAD`? | Atualiza o *Staging*? | Atualiza o *Working Tree*? | Quando usar |
+| :--- | :--- | :--- | :--- | :--- |
+| `--soft` | Sim | Não (mantém pronto) | Não (mantém arquivos) | Para refazer ou juntar commits locais sem perder nada do que já estava em staging. |
+| `--mixed` *(padrão)* | Sim | Sim (tira do staging) | Não (mantém arquivos) | Para desfazer o commit e revisar/separar as alterações antes de commitar novamente. |
+| `--hard` | Sim | Sim (limpa staging) | Sim (descarta edições) | Para descartar commits e alterações locais por completo e voltar exatamente ao commit alvo. |
 
-Por exemplo, `HEAD~1` representa o commit imediatamente anterior ao commit atual.
+> [!NOTE]
+> O argumento `<commit>` pode ser uma referência relativa — como `HEAD~1` (1 commit atrás) ou `HEAD~3` (3 commits atrás) — ou o hash hexadecimal de um commit específico (ex.: `e4f5a6b`).
 
-### Principais opções
+---
 
-| **Opção** | **O que acontece** |
-|---|---|
-| `--soft` | Move a referência da branch, mantendo as alterações no índice. |
-| `--mixed` | Move a referência e atualiza o índice, mantendo as modificações no diretório de trabalho. É a opção padrão. |
-| `--hard` | Move a referência e atualiza o índice e o diretório de trabalho para o estado do commit escolhido. Pode descartar alterações locais. |
+## 💻 Exemplos Práticos e Saída Esperada
 
-## 3. Exemplos práticos
-
-### Exemplo 1 — Voltar um commit mantendo as alterações no staging
-
-```bash
-git reset --soft HEAD~1
-```
-
-Imagine que você fez um commit, mas percebeu que ainda precisa ajustar alguma coisa. Com `--soft`, a referência da branch volta um commit e as alterações continuam preparadas no staging.
-
-Para conferir o estado do repositório:
-
-```bash
-git status
-```
-
-### Exemplo 2 — Voltar um commit mantendo as alterações nos arquivos
-
-```bash
-git reset HEAD~1
-```
-
-Como `--mixed` é a opção padrão, esse comando volta a referência da branch em um commit e retira as alterações do staging, mas mantém as modificações nos arquivos.
-
-Você poderá revisar os arquivos e decidir o que adicionar novamente:
-
-```bash
-git status
-git add <arquivo>
-```
-
-### Exemplo 3 — Voltar um commit descartando alterações locais
-
-```bash
-git reset --hard HEAD~1
-```
-
-Essa opção atualiza a referência da branch, o índice e os arquivos para o estado do commit escolhido.
-
-**Atenção:** alterações locais não commitadas podem ser perdidas. Antes de executar o comando, confira o estado do repositório e salve o que deseja preservar.
-
-## 4. Representação visual
-
-O diagrama abaixo resume como as opções afetam o índice e o diretório de trabalho ao voltar um commit.
-
-```text
-                  git reset
-                      |
-          +-----------+-----------+
-          |           |           |
-        --soft      --mixed      --hard
-          |           |           |
-      Mantém o     Atualiza o   Atualiza o
-      staging      staging      staging
-          |           |           |
-      Mantém os    Mantém os    Atualiza os
-      arquivos     arquivos     arquivos
-```
-
-As três opções movem a referência da branch para o commit escolhido. A diferença está no que acontece com o índice e os arquivos locais.
-
-## 5. Como consultar o histórico
-
-Antes de voltar para um commit, você pode visualizar o histórico resumido:
+Antes de mover a branch, consulte o histórico resumido para identificar o ponto desejado:
 
 ```bash
 git log --oneline
 ```
 
-Exemplo de saída ilustrativa:
-
-```text
-a1b2c3d Corrige validação do formulário
-e4f5g6h Adiciona tela de cadastro
-i7j8k9l Cria estrutura inicial
+```console
+a1b2c3d Corrige validacao do formulario
+e4f5a6b Adiciona tela de cadastro
+9c8d7e6 Cria estrutura inicial
 ```
 
-Os identificadores acima são fictícios. Para voltar a um commit específico, utilize o hash real correspondente ao histórico do seu repositório.
+### 1. Voltar um commit mantendo as alterações no staging (`--soft`)
 
-## 6. Cuidados importantes
+Ideal quando você commitou cedo demais ou quer apenas reescrever o commit incluindo mais arquivos:
 
-- O `git reset` pode reescrever o histórico da branch.
-- Evite utilizá-lo para alterar commits que já foram compartilhados com outras pessoas.
-- O `--hard` pode descartar alterações locais que você ainda não salvou.
-- Confira o histórico e o estado dos arquivos antes de executar o comando.
-- Se quiser desfazer um commit compartilhado sem reescrever o histórico, considere o `git revert`.
+```bash
+git reset --soft HEAD~1
+git status --short
+```
 
-## Referências
+```console
+M  src/validacao.js
+```
 
-- [Documentação oficial do Git — git reset](https://git-scm.com/docs/git-reset)
-- [Pro Git — Desfazendo coisas](https://git-scm.com/book/pt-br/v2/Noções-Básicas-do-Git-Desfazendo-Coisas)
+### 2. Voltar um commit mantendo as alterações nos arquivos (`--mixed`, padrão)
+
+Retira as alterações do staging, mas preserva todo o código editado no seu diretório de trabalho:
+
+```bash
+git reset HEAD~1
+git status --short
+```
+
+```console
+ M src/validacao.js
+```
+
+Agora você pode revisar com `git diff` e selecionar apenas o que deseja com `git add <arquivo>`.
+
+### 3. Voltar um commit descartando tudo (`--hard`)
+
+Restaura o histórico, o índice e os arquivos locais exatamente para o estado de `e4f5a6b`:
+
+```bash
+git reset --hard e4f5a6b
+```
+
+```console
+HEAD is now at e4f5a6b Adiciona tela de cadastro
+```
+
+---
+
+## 🗺️ Diagrama Visual
+
+```mermaid
+flowchart TD
+    RESET["git reset HEAD~1"] --> SOFT["--soft"]
+    RESET --> MIXED["--mixed (padrão)"]
+    RESET --> HARD["--hard"]
+
+    SOFT --> S1["Move HEAD para trás"]
+    S1 --> S2["Mantém Staging intacto"]
+    S2 --> S3["Mantém Arquivos intactos"]
+
+    MIXED --> M1["Move HEAD para trás"]
+    M1 --> M2["Limpa Staging"]
+    M2 --> M3["Mantém Arquivos intactos"]
+
+    HARD --> H1["Move HEAD para trás"]
+    H1 --> H2["Limpa Staging"]
+    H2 --> H3["Descarta alterações nos Arquivos"]
+```
+
+---
+
+## 🛟 Resgatando Commits após um `--hard` Acidental (`git reflog`)
+
+Deu `git reset --hard` por engano e acha que perdeu seus commits para sempre? Calma! O Git mantém um diário local de todos os movimentos do `HEAD` chamado **`reflog`** (por padrão por pelo menos 30 dias).
+
+```bash
+# 1. Liste o histórico de movimentos do HEAD
+git reflog
+```
+
+```console
+e4f5a6b HEAD@{0}: reset: moving to e4f5a6b
+a1b2c3d HEAD@{1}: commit: Corrige validacao do formulario
+e4f5a6b HEAD@{2}: commit: Adiciona tela de cadastro
+```
+
+```bash
+# 2. Volte para o hash que existia antes do reset acidental
+git reset --hard a1b2c3d
+```
+
+```console
+HEAD is now at a1b2c3d Corrige validacao do formulario
+```
+
+> [!NOTE]
+> O `git reflog` consegue recuperar **commits** que haviam sido registrados antes do `reset --hard`, mas **não** recupera alterações locais que nunca chegaram a ser commitadas.
+
+---
+
+## 🛡️ Boas Práticas e Cuidados
+
+> [!CAUTION]
+> **Evite usar `git reset` em commits já enviados para uma branch compartilhada!**
+> Como o `reset` reescreve o histórico, outros colegas que já baixaram aqueles commits terão conflitos sérios ao sincronizar. Se o commit já está público no remoto, prefira [`git revert`](./03-git-revert.md), que desfaz as alterações com segurança criando um novo commit.
+
+> [!WARNING]
+> Antes de rodar `git reset --hard`, sempre execute `git status` para garantir que não há alterações locais importantes ainda não commitadas.
+
+---
+
+## 📖 Referências e Leituras Relacionadas
+
+- [Documentação oficial do Git — `git-reset`](https://git-scm.com/docs/git-reset)
+- [Pro Git — Desfazendo Coisas](https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Desfazendo-Coisas)
+- [Comando relacionado: `git revert`](./03-git-revert.md)
+- [Guia: Desfazendo erros e salvando seu dia](../../guias/guia-04-desfazendo-erros-e-salvando-seu-dia.md)
+
+---
+
+[⬅️ Anterior: git restore](./01-git-restore.md) | [📚 Índice da Categoria](./README.md) | [Próximo: git revert ➡️](./03-git-revert.md)

@@ -1,143 +1,166 @@
-# `git revert`
+# 03. git revert — Desfazendo Commits de Forma Segura
 
-O `git revert` é utilizado para desfazer as alterações introduzidas por um commit, criando um novo commit com as mudanças inversas.
+> 📍 **Trilha:** [Módulo 04](../../../README.md) › [Git](../../README.md) › [Comandos](../README.md) › [Histórico e Ajustes](./README.md)
 
-É especialmente útil quando você precisa desfazer uma alteração sem apagar o registro do commit original no histórico do projeto.
+## 🎯 O que faz
 
-## 1. Entendendo o conceito
+O `git revert` desfaz as alterações introduzidas por um commit específico **criando um novo commit** com as mudanças inversas. Diferente do [`git reset`](./02-git-reset.md), ele não apaga nem reescreve o histórico anterior — por isso é a forma segura e recomendada de desfazer erros em branches compartilhadas com a equipe.
 
-Imagine que você registrou uma mudança no seu caderno de projeto, mas depois percebeu que ela estava incorreta. Em vez de apagar o registro anterior, você faz uma nova anotação corrigindo o que foi feito.
+> 💡 **Analogia — A Errata no Caderno:**
+> Imagine que você registrou uma anotação incorreta no livro-ata da empresa. Em vez de arrancar a página (o que geraria confusão para quem já leu), você escreve uma **nova anotação corrigindo a anterior**. Todo o histórico fica preservado e auditável.
 
-O `git revert` funciona de maneira semelhante: ele cria um novo commit para desfazer as alterações de outro commit, preservando o histórico original.
+---
 
-## 2. Como funciona
+## 🛠️ Sintaxe e Flags Essenciais
 
-A sintaxe básica é:
+| Comando / Flag | Descrição | Quando usar |
+| :--- | :--- | :--- |
+| `git revert <commit>` | Cria um novo commit desfazendo exatamente o commit informado. | Para desfazer um commit já publicado em uma branch compartilhada. |
+| `git revert HEAD` | Desfaz o commit mais recente da branch atual. | Quando você percebe logo após o push que o último commit quebrou algo. |
+| `git revert --no-commit <commit>` (ou `-n`) | Aplica as alterações inversas na *staging area* sem criar o commit automaticamente. | Quando você quer revisar as mudanças ou reverter vários commits em um único commit. |
+| `git revert -m 1 <merge-commit>` | Reverte um **commit de merge**, indicando qual pai (`1` = branch principal) deve ser mantido. | Quando precisa desfazer um Pull Request inteiro que já foi mesclado na `main`. |
+| `git revert --continue` | Conclui o revert após você resolver conflitos manualmente. | Quando o revert pausou por causa de conflitos. |
+| `git revert --abort` | Cancela um revert em andamento e restaura o estado anterior. | Quando o conflito ficou complexo e você prefere desistir da operação. |
 
-```bash
-git revert <commit>
-```
+---
 
-O argumento `<commit>` identifica o commit cujas alterações você deseja desfazer.
+## 💻 Exemplos Práticos e Saída Esperada
 
-Para consultar o histórico e encontrar o identificador do commit, utilize:
+Primeiro, localize o hash do commit que deseja desfazer:
 
 ```bash
 git log --oneline
 ```
 
-Exemplo de saída ilustrativa:
-
-```text
-a1b2c3d Corrige validação do formulário
-e4f5g6h Adiciona tela de cadastro
-i7j8k9l Cria estrutura inicial
+```console
+a1b2c3d Corrige validacao do formulario
+e4f5a6b Adiciona tela de cadastro
+9c8d7e6 Cria estrutura inicial
 ```
 
-Os identificadores acima são fictícios. No seu repositório, utilize o hash real do commit desejado.
-
-## 3. Exemplos práticos
-
-### Exemplo 1 — Desfazer o último commit
+### 1. Desfazer o último commit (`HEAD`)
 
 ```bash
 git revert HEAD
 ```
 
-O Git prepara a reversão do commit mais recente e, normalmente, cria um novo commit para registrar as alterações inversas.
-
-Se necessário, o Git abrirá um editor para confirmar a mensagem do novo commit.
-
-### Exemplo 2 — Desfazer um commit específico
-
-```bash
-git revert a1b2c3d
+```console
+[main 4f5e6d7] Revert "Corrige validacao do formulario"
+ 1 file changed, 2 insertions(+), 5 deletions(-)
 ```
 
-Substitua `a1b2c3d` pelo hash do commit que deseja reverter.
+O Git abre o editor com uma mensagem sugerida (`Revert "..."`); ao salvar e fechar, o novo commit é criado.
 
-O Git tentará desfazer as alterações introduzidas por esse commit sem remover o registro original do histórico.
+### 2. Desfazer um commit específico
 
-### Exemplo 3 — Preparar a reversão sem criar o commit imediatamente
+```bash
+git revert e4f5a6b
+```
+
+O Git calcula o inverso apenas de `e4f5a6b`, mantendo intactas as alterações dos commits posteriores.
+
+### 3. Preparar a reversão sem commitar imediatamente (`--no-commit`)
 
 ```bash
 git revert --no-commit HEAD
 ```
 
-Aplica as alterações inversas sem criar o commit automaticamente. Assim, você pode revisar o resultado antes de registrá-lo.
-
-Para conferir as alterações, utilize:
+As alterações inversas são aplicadas diretamente na **staging area** (*índice*) e no diretório de trabalho. Por isso, para inspecionar o que será revertido, use **`git diff --staged`**:
 
 ```bash
+git status --short
+git diff --staged
+```
+
+```console
+M  src/validacao.js
+```
+
+Quando estiver tudo certo, basta criar o commit diretamente (não é necessário rodar `git add`, a menos que você edite arquivos adicionais):
+
+```bash
+git commit -m "revert: desfaz alteracao na validacao do formulario"
+```
+
+### 4. Reverter um commit de merge (`-m 1`)
+
+Commits de merge possuem dois pais: o pai `1` geralmente é a branch que **recebeu** o merge (ex.: `main`), e o pai `2` é a branch que foi **mesclada** (ex.: `feature/pagamento`). O Git precisa saber qual lado preservar:
+
+```bash
+git revert -m 1 7a8b9c0
+```
+
+```console
+[main 2b3c4d5] Revert "Merge pull request #42 from equipe/feature-pagamento"
+ 4 files changed, 12 insertions(+), 89 deletions(-)
+```
+
+### 5. Resolvendo conflitos durante o revert
+
+Se alterações posteriores tocaram nas mesmas linhas, o Git pausa a operação:
+
+```bash
+# 1. Veja quais arquivos têm conflito
 git status
-git diff
-```
 
-Quando estiver tudo certo, você poderá preparar e registrar as alterações:
+# 2. Resolva os conflitos manualmente no editor e salve
 
-```bash
-git add .
-git commit -m "Reverte alterações anteriores"
-```
-
-## 4. Representação visual
-
-O diagrama abaixo mostra a diferença entre o histórico antes e depois de uma reversão.
-
-```text
-ANTES
-
-A ---- B ---- C
-             |
-       Commit incorreto
-
-
-DEPOIS DO git revert C
-
-A ---- B ---- C ---- D
-                    |
-              Novo commit
-              que desfaz C
-```
-
-O commit `C` continua no histórico. O novo commit `D` registra as alterações necessárias para desfazer o efeito de `C`.
-
-## 5. E se ocorrer um conflito?
-
-Um conflito pode acontecer quando alterações posteriores dificultam a aplicação da reversão.
-
-Nesse caso, o Git solicitará que você resolva os conflitos nos arquivos afetados.
-
-Depois de corrigir os arquivos, utilize:
-
-```bash
+# 3. Marque os arquivos como resolvidos e continue
 git add <arquivo>
 git revert --continue
 ```
 
-Se quiser cancelar uma reversão que ainda está em andamento:
+Para cancelar tudo e voltar ao estado anterior:
 
 ```bash
 git revert --abort
 ```
 
-## 6. `git revert` ou `git reset`?
+---
 
-| **Comando** | **Principal diferença** |
-|---|---|
-| `git revert` | Cria um novo commit para desfazer alterações, preservando os commits anteriores no histórico. |
-| `git reset` | Move a referência da branch para outro commit e pode modificar o staging e os arquivos locais. |
+## 🗺️ Diagrama Visual
 
-**Dica:** quando precisar desfazer um commit que já foi compartilhado com outras pessoas, o `git revert` costuma ser a opção mais segura, pois não exige reescrever o histórico compartilhado.
+```mermaid
+gitGraph
+    commit id: "9c8d7e6 (Inicial)"
+    commit id: "e4f5a6b (Cadastro)"
+    commit id: "a1b2c3d (Commit incorreto)"
+    commit id: "4f5e6d7 (Revert a1b2c3d)"
+```
 
-## 7. Cuidados importantes
+O commit `a1b2c3d` permanece visível no histórico, enquanto o novo commit `4f5e6d7` aplica exatamente as alterações inversas para restaurar o comportamento correto.
 
-- O `git revert` não apaga o commit original.
-- A reversão pode gerar conflitos que precisam ser resolvidos manualmente.
-- Revise as alterações antes de confirmar a reversão.
-- Reverter um commit não significa necessariamente restaurar todo o projeto ao estado anterior: outras mudanças posteriores podem continuar presentes.
+---
 
-## Referências
+## ⚖️ `git revert` ou `git reset`?
 
-- [Documentação oficial do Git — git revert](https://git-scm.com/docs/git-revert)
-- [Pro Git — Desfazendo coisas](https://git-scm.com/book/pt-br/v2/Noções-Básicas-do-Git-Desfazendo-Coisas)
+| Critério | `git revert` | [`git reset`](./02-git-reset.md) |
+| :--- | :--- | :--- |
+| **O que faz no histórico** | Adiciona um novo commit que anula o anterior. | Move o ponteiro da branch para trás, removendo commits da linha atual. |
+| **Reescreve histórico?** | Não | Sim |
+| **Uso em branches compartilhadas** | Recomendado e seguro | Evitar (exige force push e quebra a equipe) |
+| **Uso em commits apenas locais** | Funciona, mas pode poluir o log | Ideal para limpar antes de abrir PR |
+
+---
+
+## 🛡️ Boas Práticas e Cuidados
+
+> [!TIP]
+> Precisa desfazer algo que **já está na `main`** ou em uma branch com outros colegas? Use **`git revert`** sem hesitar. Você poderá enviar o resultado com um `git push` comum, sem precisar de `--force`.
+
+> [!WARNING]
+> **Atenção ao reverter um merge (`-m 1`) e tentar mesclar a mesma feature depois:**
+> Como o histórico da `main` já contém o commit de merge original, o Git entenderá que aqueles commits já foram integrados. Se quiser reintroduzir a feature no futuro, você precisará reverter o *commit de revert* ou recriar os commits com [`git cherry-pick`](./06-git-cherry-pick.md) / [`git rebase`](./05-git-rebase.md).
+
+---
+
+## 📖 Referências e Leituras Relacionadas
+
+- [Documentação oficial do Git — `git-revert`](https://git-scm.com/docs/git-revert)
+- [Pro Git — Desfazendo Coisas](https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Desfazendo-Coisas)
+- [Comando relacionado: `git reset`](./02-git-reset.md)
+- [Guia: Desfazendo erros e salvando seu dia](../../guias/guia-04-desfazendo-erros-e-salvando-seu-dia.md)
+
+---
+
+[⬅️ Anterior: git reset](./02-git-reset.md) | [📚 Índice da Categoria](./README.md) | [Próximo: git stash ➡️](./04-git-stash.md)

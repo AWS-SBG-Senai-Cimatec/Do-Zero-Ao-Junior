@@ -1,147 +1,161 @@
-# `git restore`
+# 01. git restore — Restaurando Arquivos e Desfazendo Alterações Locais
 
-O `git restore` é um comando utilizado para restaurar arquivos, descartando alterações locais ou recuperando versões anteriores do conteúdo. Ele também permite retirar arquivos da área de staging sem apagar as modificações feitas neles.
+> 📍 **Trilha:** [Módulo 04](../../../README.md) › [Git](../../README.md) › [Comandos](../README.md) › [Histórico e Ajustes](./README.md)
 
-## 1. Entendendo o conceito
+## 🎯 O que faz
 
-Imagine que você está escrevendo um trabalho e faz alterações em um parágrafo, mas depois percebe que prefere voltar à versão anterior. O `git restore` funciona de maneira semelhante: ele permite recuperar uma versão anterior do arquivo, desde que ela esteja disponível no estado de referência utilizado pelo Git.
+O `git restore` restaura arquivos no diretório de trabalho (*working tree*) ou remove arquivos da área de preparação (*staging area*), sem criar nem apagar commits no histórico. É a ferramenta moderna e mais clara do Git para desfazer modificações que ainda não foram commitadas ou resgatar a versão de um arquivo que existia em um commit anterior.
 
-No Git, é importante distinguir três áreas:
+> 💡 **Analogia — Voltando ao Parágrafo Anterior:**
+> Imagine que você está escrevendo um texto, altera um parágrafo inteiro e percebe que a versão anterior estava muito melhor. O `git restore` permite recuperar aquela versão guardada — seja da **bandeja de preparação** (*staging area*) ou de uma versão já registrada no **repositório**.
 
-- **Diretório de trabalho (*working tree*):** onde você edita os arquivos.
-- **Índice (*staging area*):** área intermediária em que você prepara as alterações que deseja incluir no próximo commit.
-- **Repositório:** onde ficam registrados os commits e o histórico do projeto.
+Para entender o `git restore`, lembre-se das **três áreas do Git**:
+- **Diretório de trabalho (*working tree*):** onde você edita os arquivos no dia a dia.
+- **Índice (*staging area*):** a bandeja de preparação onde você coloca o que quer incluir no próximo commit (`git add`).
+- **Repositório:** onde ficam registrados os commits e todo o histórico do projeto.
 
-O índice funciona como uma bandeja de preparação: você escolhe quais alterações quer incluir no próximo registro antes de confirmar o commit.
+---
 
-## 2. Como funciona
+## 🛠️ Sintaxe e Flags Essenciais
 
-A sintaxe básica é:
+| Comando / Flag | Descrição | Quando usar |
+| :--- | :--- | :--- |
+| `git restore <arquivo>` | Restaura o arquivo no diretório de trabalho a partir do índice (*staging*), descartando edições locais. | Quando você editou um arquivo por engano e quer voltar ao último estado salvo no índice/HEAD. |
+| `git restore .` | Descarta alterações locais não preparadas de **todos** os arquivos rastreados no diretório atual. | Quando você fez testes exploratórios em vários arquivos e quer limpar tudo de uma vez. |
+| `git restore --staged <arquivo>` (ou `-S`) | Retira o arquivo do *staging* mantendo as modificações intactas no diretório de trabalho. | Quando rodou `git add` cedo demais e quer revisar o arquivo antes do commit. |
+| `git restore -SW <arquivo>` (ou `--staged --worktree`) | Restaura o arquivo **tanto no staging quanto no diretório de trabalho** de acordo com o `HEAD`. | Quando você já deu `git add` mas decidiu descartar completamente as alterações daquele arquivo. |
+| `git restore -p <arquivo>` (ou `--patch`) | Abre um modo interativo para escolher **bloco por bloco** quais trechos descartar. | Quando você quer desfazer apenas algumas linhas de debug e manter o resto do código. |
+| `git restore --source=<commit> -- <arquivo>` | Traz o conteúdo do arquivo exatamente como ele estava em um commit específico. | Quando precisa resgatar uma versão antiga de um único arquivo sem mudar de branch. |
 
-```bash
-git restore <arquivo>
-```
+---
 
-Esse comando restaura o arquivo no diretório de trabalho de acordo com o conteúdo do índice. Por padrão, as alterações locais nesse arquivo que não estejam representadas no índice são descartadas.
+## 💻 Exemplos Práticos e Saída Esperada
 
-### Principais usos
-
-| Comando | O que acontece |
-|---|---|
-| `git restore arquivo.txt` | Restaura o arquivo de acordo com o índice, descartando alterações locais que não estejam nele. |
-| `git restore --staged arquivo.txt` | Retira o arquivo do staging, mantendo suas alterações no diretório de trabalho. |
-| `git restore --source=<commit> -- arquivo.txt` | Restaura o arquivo usando o conteúdo de um commit específico. |
-
-**Atenção:** o comando pode descartar alterações locais. Antes de executá-lo, confira o estado do repositório e, se necessário, salve seu trabalho.
-
-## 3. Exemplos práticos
-
-### Exemplo 1 — Descartar alterações locais
-
-Imagine que você modificou `arquivo.txt`, mas deseja recuperar a versão que está no índice.
+### 1. Descartar alterações locais em um arquivo ou em tudo
 
 ```bash
+git status --short
 git restore arquivo.txt
+git status --short
 ```
 
-Confira o estado do repositório antes e depois:
+```console
+ M arquivo.txt
+(Sem saída após o restore — o arquivo voltou ao estado original)
+```
+
+Para descartar alterações locais em todos os arquivos modificados da pasta atual:
 
 ```bash
-git status
-git restore arquivo.txt
-git status
+git restore .
 ```
 
-Se o arquivo não tiver outras alterações pendentes, ele deixará de aparecer como modificado.
+### 2. Retirar um arquivo do staging sem perder o código (`--staged`)
 
-### Exemplo 2 — Retirar um arquivo do staging
-
-Você executou `git add arquivo.txt`, mas decidiu que ainda precisa revisar o arquivo antes de incluí-lo no próximo commit.
+Você rodou `git add arquivo.txt`, mas decidiu revisar antes de commitar:
 
 ```bash
 git restore --staged arquivo.txt
+git status --short
 ```
 
-O arquivo deixa de estar preparado para o próximo commit, mas suas modificações continuam no diretório de trabalho.
+```console
+ M arquivo.txt
+```
 
-Para conferir:
+Note que o `M` mudou da primeira coluna (staging) para a segunda coluna (diretório de trabalho): seu código continua preservado no editor.
+
+### 3. Descartar do staging e do diretório de trabalho juntos (`-SW`)
 
 ```bash
-git status
+git restore -SW arquivo.txt
 ```
 
-### Exemplo 3 — Recuperar um arquivo de um commit anterior
+Esse atalho equivale a `--staged --worktree` e restaura as duas áreas para o estado do último commit (`HEAD`).
 
-Você quer recuperar o conteúdo de `arquivo.txt` como estava em um commit específico.
+### 4. Descartar trechos específicos interativamente (`-p`)
+
+```bash
+git restore -p src/app.js
+```
+
+```console
+@@ -10,4 +10,5 @@ function iniciar() {
+   carregarConfig();
++  console.log("debug temporario");
+   conectarBanco();
+ }
+(1/1) Discard this hunk from worktree [y,n,q,a,d,e,p,?]? y
+```
+
+Digite `y` para descartar o trecho ou `n` para mantê-lo.
+
+### 5. Recuperar um arquivo de um commit anterior (`--source`)
 
 ```bash
 git restore --source=a1b2c3d -- arquivo.txt
 ```
 
-Nesse exemplo, `a1b2c3d` é apenas um identificador ilustrativo. Substitua-o pelo hash real do commit desejado.
+O conteúdo de `arquivo.txt` naquele commit é copiado para o seu diretório de trabalho. Nenhum commit novo é criado automaticamente — você decide depois se quer commitar.
 
-O conteúdo desse commit será colocado no diretório de trabalho. A alteração ainda não será registrada em um novo commit automaticamente.
+---
 
-## 4. O que é o hash de um commit?
+## 🔑 O que é o hash de um commit?
 
-O hash é um identificador gerado pelo Git para identificar um commit. Ele é representado por uma sequência de caracteres hexadecimais, formada pelos números de `0` a `9` e pelas letras de `a` a `f`.
+O **hash** é o código de identificação único gerado pelo Git para cada commit. Ele é formado estritamente por **caracteres hexadecimais**: dígitos de `0` a `9` e letras de `a` a `f`.
 
-Pense nele como o código de identificação de uma versão registrada do projeto. Com esse identificador, você consegue referenciar um ponto específico do histórico.
-
-### Como descobrir o hash?
-
-Para visualizar os commits de forma resumida, utilize:
+Para descobrir o hash resumido dos commits do seu repositório, execute:
 
 ```bash
 git log --oneline
 ```
 
-Exemplo de saída ilustrativa:
-
-```text
-a1b2c3d Corrige validação do formulário
-e4f5g6h Adiciona tela de cadastro
-i7j8k9l Cria estrutura inicial
+```console
+a1b2c3d Corrige validacao do formulario
+e4f5a6b Adiciona tela de cadastro
+9c8d7e6 Cria estrutura inicial
 ```
 
-Os identificadores mostrados são exemplos. No seu repositório, os hashes e as mensagens serão diferentes.
+Basta copiar o hash (como `e4f5a6b`) e usá-lo na opção `--source=e4f5a6b`.
 
-Para usar um commit no `git restore`, copie o identificador correspondente e informe-o em `--source`.
+---
 
-## 5. Representação visual
+## 🗺️ Diagrama Visual
 
-O fluxo abaixo mostra a diferença entre retirar um arquivo do staging e descartar alterações locais.
+```mermaid
+flowchart LR
+    REPO["Repositório (HEAD / Commit a1b2c3d)"]
+    STAGE["Índice (Staging Area)"]
+    WT["Diretório de Trabalho (Working Tree)"]
 
-```text
-RETIRAR DO STAGING
-
-Índice (staging)
-      |
-      | git restore --staged arquivo.txt
-      v
-Diretório de trabalho
-(continua com as modificações)
-
-
-DESCARTAR ALTERAÇÕES LOCAIS
-
-Índice (staging)
-      |
-      | git restore arquivo.txt
-      v
-Diretório de trabalho
-(volta ao conteúdo do índice)
+    REPO -- "git restore --staged (tira do staging, mantém edição)" --> STAGE
+    STAGE -- "git restore arquivo.txt (descarta edição local)" --> WT
+    REPO -- "git restore --source=a1b2c3d -- arquivo.txt" --> WT
 ```
 
-## 6. Cuidados importantes
+---
 
-- `git restore` não cria um novo commit.
-- `git restore --staged` retira as alterações do staging, mas não as apaga do diretório de trabalho.
-- `git restore <arquivo>` pode descartar modificações locais que ainda não foram salvas em um commit.
-- Ao utilizar `--source`, confira se o commit informado contém a versão do arquivo que você deseja recuperar.
-- Se estiver em dúvida, execute `git status` antes de restaurar o arquivo.
+## 🛡️ Boas Práticas e Cuidados
 
-## Referências
+> [!WARNING]
+> **Alterações descartadas no diretório de trabalho não podem ser recuperadas pelo Git!**
+> Quando você executa `git restore <arquivo>`, `git restore .` ou `git restore -SW <arquivo>`, as edições que nunca foram commitadas são **apagadas permanentemente**. Se houver qualquer dúvida, confira com `git diff` ou guarde antes com [`git stash`](./04-git-stash.md).
 
-- [Documentação oficial do Git — git restore](https://git-scm.com/docs/git-restore)
-- [Pro Git — Desfazendo coisas](https://git-scm.com/book/pt-br/v2/Noções-Básicas-do-Git-Desfazendo-Coisas)
+> [!NOTE]
+> O `git restore` não remove arquivos **não rastreados** (*untracked*, ou seja, arquivos novos que nunca receberam `git add`). Ele atua apenas em arquivos que o Git já conhece.
+
+> [!TIP]
+> Em versões antigas de tutoriais você pode ver `git checkout -- <arquivo>` ou `git reset HEAD <arquivo>`. Desde o Git 2.23, o `git restore` substitui ambos com uma sintaxe muito mais clara e menos propensa a erros.
+
+---
+
+## 📖 Referências e Leituras Relacionadas
+
+- [Documentação oficial do Git — `git-restore`](https://git-scm.com/docs/git-restore)
+- [Pro Git — Desfazendo Coisas](https://git-scm.com/book/pt-br/v2/Fundamentos-de-Git-Desfazendo-Coisas)
+- [Conceito: Zonas e ciclo de vida de arquivos](../../conceitos/03-zonas-e-ciclo-de-vida-de-arquivos.md)
+- [Guia: Desfazendo erros e salvando seu dia](../../guias/guia-04-desfazendo-erros-e-salvando-seu-dia.md)
+
+---
+
+[⬅️ Anterior: git push](../sincronizacao/04-git-push.md) | [📚 Índice da Categoria](./README.md) | [Próximo: git reset ➡️](./02-git-reset.md)

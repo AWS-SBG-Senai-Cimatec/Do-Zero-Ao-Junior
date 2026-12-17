@@ -1,110 +1,126 @@
-# GitHub Projects
+# 03. GitHub Projects
 
-> **Objetivo:** entender o que é o GitHub Projects, como organizar o trabalho em colunas e como os cartões se conectam a Issues e Pull Requests.
+> 📍 **Trilha:** [Módulo 04](../../README.md) › [GitHub](../README.md) › [Recursos](./README.md)
 
-## Para ambientar
+Em um repositório ativo, o trabalho se espalha entre dezenas de **Issues** e **Pull Requests**. Com o tempo, fica difícil enxergar rapidamente o que está parado, o que está em andamento e o que já foi entregue.
 
-Em um repositório, o trabalho aparece em **Issues** (tarefas, bugs, ideias) e **Pull Requests** (propostas de alteração no código). Com o tempo, esses itens acabam se espalhando, e fica mais difícil saber o que está parado, o que está em andamento e o que já terminou.
-
-É aí que entra o **GitHub Projects**. Ele nada mais é do que um painel que junta esses itens em um só lugar, mostrando o status e a prioridade de cada item, mesmo quando eles vêm de repositórios diferentes. Aqui o assunto é o Projects atual, que tomou o lugar dos Projetos clássicos. Mas quem pode ver e editar cada projeto varia a depender da organização e das equipes (Teams), que será um tema discutido no arquivo [04 - Organizations](04-github-organizations.md)
+O **GitHub Projects** resolve esse problema oferecendo um painel nativo de **gestão ágil** que reúne Issues e Pull Requests — inclusive de múltiplos repositórios — em quadros Kanban, tabelas e cronogramas. O controle de quem pode visualizar ou editar cada projeto é gerenciado em conjunto com as equipes em [GitHub Organizations](./04-github-organizations.md).
 
 ---
 
-## 1. O que é o GitHub Projects
+## 1. Layouts: Os Três Jeitos de Visualizar o Trabalho
 
-O GitHub Projects é o sistema de **gestão ágil** nativo do GitHub, baseado em **quadros Kanban** e **tabelas customizadas**. Kanban é um método visual em que o trabalho vira cartões, e os cartões andam pelas colunas de acordo com a etapa do processo.
+Um mesmo projeto pode ser visualizado em três layouts diferentes sem duplicar nenhum dado:
 
-```mermaid
-kanban
-    Todo
-        auth[Implementar autenticação]@{ ticket: 12, priority: 'High', assigned: 'Rian' }
-        database[Configurar banco de dados]@{ ticket: 15, priority: 'Low', assigned: 'Guerra' }
+| Layout | Para que serve |
+| :--- | :--- |
+| **Table (Tabela)** | Visão estilo planilha em linhas e colunas — excelente para filtrar, ordenar, agrupar e editar campos em massa. |
+| **Board (Quadro Kanban)** | Cartões organizados em colunas de status que avançam conforme o progresso da tarefa. |
+| **Roadmap (Linha do tempo)** | Visão em calendário com datas de início e término — ideal para planejar entregas, sprints e marcos. |
 
-    In Progress
-        api[Desenvolver API REST]@{ ticket: 18, priority: 'High', assigned: 'Catarina' }
-        interface[Criar interface inicial]@{ ticket: 21, priority: 'Low', assigned: 'Victor' }
-
-    In Review
-        docs[Documentar endpoints]@{ ticket: 24, priority: 'Low', assigned: 'José' }
-
-    Done
-        repository[Configurar repositório]@{ ticket: 1, assigned: 'João' }
-        architecture[Definir arquitetura]@{ ticket: 5, assigned: 'Diego'  }
-```
-
-Um mesmo projeto pode ser visto de três formas (layouts), sem duplicar os dados:
-
-| Layout             | Para que serve                                                                   |
-| ------------------ | -------------------------------------------------------------------------------- |
-| **Tabela**         | Visão em linhas e colunas, boa para filtrar, ordenar e agrupar itens             |
-| **Quadro (board)** | Visão Kanban, com cartões organizados em colunas, como mostrado no exemplo acima |
-| **Roadmap**        | Linha do tempo, boa para planejar prazos e entregas                              |
-
----
-
-## 2. Estrutura básica
-
-No quadro, as colunas vêm do campo **Status**. Um fluxo clássico usa cinco colunas:
-
-|Coluna|O que significa|
-|---|---|
-|**Backlog**|Ideias e tarefas ainda sem prioridade, guardadas para depois|
-|**To-do**|Tarefas priorizadas e prontas para começar|
-|**In Progress**|Tarefas que alguém está fazendo agora|
-|**Review**|Trabalho pronto, aguardando revisão|
-|**Done**|Trabalho concluído|
+### Exemplo de Fluxo em um Quadro Kanban
 
 ```mermaid
 flowchart LR
-    A["Backlog"] --> B["To-do"] --> C["In Progress"] --> D["Review"] --> E["Done"]
-```
+    subgraph Backlog["Backlog"]
+        T1["#15 Configurar banco de dados<br/>Prioridade: Baixa"]
+    end
+    subgraph Todo["To-do"]
+        T2["#12 Implementar autenticação<br/>Prioridade: Alta"]
+    end
+    subgraph InProgress["In Progress"]
+        T3["#18 Desenvolver API REST<br/>Prioridade: Alta"]
+        T4["#21 Criar tela inicial<br/>Prioridade: Média"]
+    end
+    subgraph Review["Review"]
+        T5["#24 Documentar endpoints<br/>PR aberta"]
+    end
+    subgraph Done["Done"]
+        T6["#01 Configurar repositório"]
+    end
 
-> [!tip]
-> Ao criar um quadro novo, o GitHub já traz três colunas prontas: **To-do**, **In Progress** e **Done**. Para ter também o **Backlog** e o **Review**, é só adicionar essas opções ao campo Status. E, se preferir outros nomes, cada coluna pode ser renomeada de acordo com a sua necessidade.
+    Backlog --> Todo --> InProgress --> Review --> Done
+```
 
 ---
 
-## 3. Integração nativa com Issues e Pull Requests
+## 2. Estrutura de Colunas (Campo `Status`)
 
-Os cartões do Projects não são cópias. Cada um é a própria Issue ou Pull Request vinculada diretamente ao projeto. Por isso, o que muda em um lado aparece no outro.
+No layout **Board**, as colunas correspondem às opções do campo **Status**. Um fluxo clássico para equipes de software utiliza cinco etapas:
 
-### Formas de adicionar itens ao projeto
+| Coluna | O que significa |
+| :--- | :--- |
+| **Backlog** | Ideias e demandas registradas, ainda aguardando priorização |
+| **To-do** | Tarefas priorizadas e prontas para alguém puxar |
+| **In Progress** | Tarefas em desenvolvimento ativo |
+| **Review** | Código concluído, aguardando Code Review ou validação |
+| **Done** | Trabalho revisado, mesclado e concluído |
 
-1. **Colar a URL** da Issue ou Pull Request na linha de adicionar do projeto.
-2. **Pesquisar** com `#` e escolher o repositório e o item.
-3. **Adição em massa**, escolhendo vários itens de um repositório de uma vez.
+> [!TIP]
+> Todo projeto novo já nasce com as colunas **Todo**, **In Progress** e **Done**. Você pode adicionar **Backlog** e **Review** (ou renomear qualquer coluna) diretamente nas configurações do campo **Status**.
 
-### Movimentação automática (fluxos de trabalho)
+---
 
-O Projects tem **workflows integrados**, que atualizam o Status sozinhos quando algo acontece, seja no repositório ou no próprio projeto. Dois já vêm ligados assim que o projeto é criado:
+## 3. Campos Customizados, Views e Draft Issues
 
-- Quando uma Issue ou Pull Request é **fechada**, o cartão vai para **Done**.
-- Quando uma Pull Request é **mesclada** (merged), o cartão também vai para **Done**.
+Além do campo padrão **Status**, o GitHub Projects permite adaptar o painel à rotina do time:
 
-Dá para ligar outros conforme a necessidade, como:
+- **Campos Customizados (Custom Fields):** você pode criar colunas extras como **Prioridade** (*Alta / Média / Baixa*), **Iteração / Sprint** (*Sprint 01, Sprint 02*), **Datas** (*Início* e *Entrega*) e **Estimativa** (*Story Points* ou horas).
+- **Views e Filtros:** um único projeto pode ter várias abas (*views*) salvas com filtros prontos — por exemplo, *"Sprint Atual"*, *"Apenas Bugs"* (`label:bug`) ou *"Minhas Tarefas"* (`assignee:@me`).
+- **Draft Issues (Rascunhos):** permitem anotar ideias rapidamente direto no quadro sem precisar escolher um repositório na hora. Quando a ideia amadurecer, basta clicar em **Convert to issue** para transformá-la em uma Issue real vinculada a um repositório.
 
-- colocar o status **To-do** assim que um item entra no projeto;
-- fechar a Issue quando o cartão for movido para Done;
-- trazer itens de um repositório automaticamente;
-- arquivar os itens concluídos.
+---
 
-Todos eles ficam em **Projeto → ... → Workflows**.
+## 4. Integração Nativa e Automações (Workflows)
 
-### Exemplo do fluxo completo
+Os cartões do Projects **não são cópias** — cada cartão é a própria Issue ou Pull Request vinculada em tempo real. Qualquer alteração de título, label, assignee ou status reflete nos dois lugares.
+
+### Como adicionar itens ao projeto
+
+1. **Colar a URL** da Issue ou PR na linha `+ Add item` do projeto.
+2. **Digitar `#`** para buscar e selecionar itens de qualquer repositório da conta/organização.
+3. **Pela própria Issue/PR**, selecionando o projeto no campo **Projects** da barra lateral direita.
+
+### Movimentação automática (*Built-in Workflows*)
+
+Em **Projeto → `...` → Workflows**, você configura regras automáticas para manter o quadro atualizado sem trabalho manual:
+
+- **Item closed:** quando uma Issue ou PR é fechada, o cartão move automaticamente para **Done**.
+- **Pull request merged:** quando um PR é mesclado, o cartão vai para **Done**.
+- **Auto-add to project:** adiciona automaticamente novas Issues/PRs de um repositório que correspondam a um filtro (ex.: todas com label `bug`).
+- **Auto-archive items:** arquiva itens concluídos há muito tempo para manter o quadro limpo.
+
+### Fluxo Completo Integrado
 
 ```mermaid
 flowchart TD
-    A["Issue #12 é criada e adicionada ao projeto"] --> B["Status: To-do"]
-    B --> C["Alguém começa e move para In Progress"]
-    C --> D["Pull Request é aberta com Closes #12"]
-    D --> E["Pull Request é mesclada"]
-    E --> F["Issue #12 é fechada e o cartão vai para Done"]
+    A["Issue #12 criada e adicionada ao projeto"] --> B["Status: To-do"]
+    B --> C["Dev inicia a tarefa → In Progress"]
+    C --> D["Pull Request aberta com Closes #12 → Review"]
+    D --> E["PR aprovada e mesclada"]
+    E --> F["Issue #12 fecha automaticamente → Cartão vai para Done"]
 ```
 
-> **Dica:** escrever `Closes #12` na descrição da Pull Request faz a Issue ser fechada sozinha quando a PR é mesclada. É isso que dispara o movimento do cartão para Done.
+> [!TIP]
+> Escrever `Closes #12` na descrição do Pull Request conecta todo o ciclo: ao fazer o merge, a Issue `#12` é fechada e o workflow nativo do GitHub Projects move o cartão para **Done** automaticamente.
 
 ---
-[Próximo: 04 - Organizations →](04-github-organizations.md)
 
-[← Anterior: 02 - Pages](02-pages.md)
+## ✅ Checklist de Revisão
 
+- [ ] Conheço os três layouts do GitHub Projects (**Table**, **Board** e **Roadmap**).
+- [ ] Entendo o papel das colunas de **Status** (`Backlog`, `To-do`, `In Progress`, `Review`, `Done`).
+- [ ] Sei usar **Campos Customizados**, **Views com filtros** e **Draft Issues**.
+- [ ] Entendo como Issues e PRs se vinculam ao projeto e como os **Workflows integrados** movem cartões automaticamente.
+
+---
+
+## 📚 Referências
+
+- [GitHub Docs: Sobre o GitHub Projects](https://docs.github.com/pt/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects)
+- [GitHub Docs: Personalizando uma exibição (Views e Layouts)](https://docs.github.com/pt/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-a-view)
+- [GitHub Docs: Usando os fluxos de trabalho internos (Built-in Workflows)](https://docs.github.com/pt/issues/planning-and-tracking-with-projects/automating-your-project/using-the-built-in-automations)
+
+---
+
+[⬅️ Anterior: 02. GitHub Pages](02-pages.md) | [📚 Índice](./README.md) | [Próximo: 04. GitHub Organizations ➡️](04-github-organizations.md)

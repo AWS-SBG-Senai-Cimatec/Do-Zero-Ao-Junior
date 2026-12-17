@@ -1,65 +1,162 @@
-## 3. 🧩 `git-merge` — Mesclagem de Branches
+# 03. git merge — Mesclagem de Branches
 
-Une o histórico de alterações de um branch secundário ao branch em que você está situado no momento.
+> 📍 **Trilha:** [Módulo 04](../../../README.md) › [Git](../../README.md) › [Comandos](../README.md) › [Ramificação](./README.md)
 
-<img width="860" height="292" alt="image" src="https://github.com/user-attachments/assets/6525b6ab-801c-4152-b035-b00b74229e3e" />
+## 🎯 O que faz
 
-### 💻 Lista de Comandos Práticos
+O comando `git merge` integra o histórico de alterações de outra branch (branch de origem) para dentro da branch em que você está posicionado no momento (branch de destino). Dependendo do histórico, o Git realiza um avanço direto (*Fast-Forward*) ou cria um novo commit de mesclagem (*3-way merge*) unindo os dois caminhos.
 
-```bash
-# Traz as alterações do 'branch-secundario' para o branch onde você está
-git merge branch-secundario
-```
-
-* **Saída esperada:**
-  ```text
-  Updating a1b2c3d..e4f5g6h
-  Fast-forward
-   index.html | 2 +-
-   1 file changed, 1 insertion(+), 1 deletion(-)
-  ```
-* **Entendendo a saída:**
-  * `Updating a1b2c3d..e4f5g6h`: Indica a transição do commit inicial (`a1b2c3d`) para o commit final (`e4f5g6h`).
-  * `Fast-forward`: O Git apenas moveu o ponteiro da branch atual para frente, pois não surgiram alterações concorrentes na branch principal durante o desenvolvimento.
-  * `Resumo dos arquivos`: Exibe o número de arquivos alterados, linhas inseridas (`+`) e removidas (`-`).
+> [!NOTE]
+> **Na analogia do livro:** o `git merge` é o momento em que o rascunho foi aprovado e você incorpora aquelas páginas de volta ao livro principal. Se duas pessoas editaram exatamente a mesma frase em rascunhos diferentes, o Git pausa e pede que você decida qual texto final deve prevalecer (conflito de merge).
 
 ---
 
-```bash
-# Força o registro de um ponto explícito de união no histórico (commit de merge para organização do histórico de alterações e merge)
-git merge --no-ff branch-secundario
+## 🗺️ Visualização: Fast-Forward vs. Commit de Merge
+
+```mermaid
+gitGraph
+    commit id: "a1b2c3d"
+    branch feat/header
+    checkout feat/header
+    commit id: "d4e5f6a"
+    commit id: "e4f5a6b"
+    checkout main
+    commit id: "9c8b7a6"
+    merge feat/header id: "f1a2b3c (merge)"
 ```
 
-* **Saída esperada:**
-  ```text
-  Merge made by the 'ort' strategy.
-   index.html | 2 +-
-   1 file changed, 1 insertion(+), 1 deletion(-)
-  ```
-* **Entendendo a saída:**
-  * `Merge made by the 'ort' strategy`: Informa a estratégia de mesclagem padrão do Git utilizada para criar um commit dedicado de união.
-  * Ao contrário do *fast-forward*, esta opção gera um novo nó no histórico visual, garantindo rastreabilidade do encerramento da feature.
+- **Fast-Forward:** ocorre quando a branch principal (`main`) não recebeu novos commits desde que a feature foi criada — o Git apenas move o ponteiro para frente.
+- **3-Way Merge (ou `--no-ff`):** ocorre quando ambas as branches evoluíram (ou quando você força com `--no-ff`) — o Git cria um commit de união com dois pais.
 
 ---
 
+## 📋 Sintaxe e Flags Essenciais
+
 ```bash
-# Aborta uma mesclagem em andamento que gerou conflitos manuais (como mesmas linhas de código alteradas por pessoas diferentes e o git identificou)
-git merge --abort
+git merge [flags] <branch-de-origem>
 ```
 
-* **Saída esperada:**
-  *(O terminal não retorna nenhuma mensagem de texto).*
-* **Entendendo a saída:**
-  * A ausência de texto indica sucesso imediato no Git (*silent success*). 
-  * O repositório é restaurado ao estado exato anterior ao comando de merge com conflito, descartando qualquer marcador de conflito nos arquivos (`<<<<<<<`, `=======`, `>>>>>>>`).
+| Comando / Flag | Descrição | Quando usar |
+| :--- | :--- | :--- |
+| `git merge <branch>` | Mescla `<branch>` na branch atual (usa *Fast-Forward* se possível). | Uso padrão para integrar uma branch local. |
+| `--no-ff` | Impede *Fast-Forward* e força a criação de um commit de merge explícito. | Para preservar no gráfico histórico o agrupamento de uma feature inteira. |
+| `--squash` | Agrupa todas as alterações da outra branch na *staging area* sem criar o commit automaticamente. | Quando quer condensar vários commits de rascunho em um único commit limpo (seguido de `git commit`). |
+| `--abort` | Cancela uma mesclagem em andamento que gerou conflitos e restaura o estado anterior. | Quando o conflito ficou complexo e você quer recomeçar com calma. |
 
 ---
+
+## 💻 Exemplos Práticos e Saída Esperada
+
+### 1. Merge Fast-Forward (sem divergência)
+
+```bash
+# Garanta que está na branch de destino
+git switch main
+
+# Traz as alterações de 'branch-secundaria' para 'main'
+git merge branch-secundaria
+```
+
+**Saída esperada:**
+
+```console
+Updating a1b2c3d..e4f5a6b
+Fast-forward
+ index.html | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
+
+- `Updating a1b2c3d..e4f5a6b`: indica o avanço do ponteiro do commit `a1b2c3d` até `e4f5a6b`.
+- `Fast-forward`: o Git apenas avançou o ponteiro da `main`, pois não havia commits concorrentes.
+
+### 2. Merge com commit explícito (`--no-ff`)
+
+```bash
+# Força a criação de um commit de união no histórico
+git merge --no-ff branch-secundaria
+```
+
+**Saída esperada:**
+
+```console
+Merge made by the 'ort' strategy.
+ index.html | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
+
+- `Merge made by the 'ort' strategy`: informa a estratégia padrão do Git usada para gerar um commit dedicado de mesclagem.
+
+### 3. Merge condensado (`--squash`)
+
+```bash
+# Traz todas as mudanças da branch para a staging area sem fazer commit automático
+git merge --squash feat/ajuste-layout
+
+# Registra tudo em um único commit limpo
+git commit -m "feat: ajusta layout responsivo do cabecalho"
+```
+
+### 4. Resolvendo Conflitos de Merge (Passo a Passo)
+
+Quando duas branches modificam as mesmas linhas do mesmo arquivo, o Git pausa o merge e marca o arquivo afetado:
+
+```console
+Auto-merging index.html
+CONFLICT (content): Merge conflict in index.html
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+Dentro do arquivo em conflito, o Git insere marcadores:
+
+```html
+<<<<<<< HEAD
+<h1>Bem-vindo ao Portal</h1>
+=======
+<h1>Bem-vindo à Plataforma</h1>
+>>>>>>> feat/novo-titulo
+```
+
+**Passo a passo para resolver:**
+1. **Edite o arquivo** escolhendo o conteúdo final desejado e **remova completamente** as linhas de marcação (`<<<<<<<`, `=======`, `>>>>>>>`).
+2. **Marque o arquivo como resolvido** adicionando-o à *staging area*:
+   ```bash
+   git add index.html
+   ```
+3. **Conclua o merge** criando o commit final:
+   ```bash
+   git commit
+   ```
+
+*(Se preferir desistir e voltar exatamente ao estado anterior ao merge, execute `git merge --abort` — o comando não retorna texto em caso de sucesso.)*
 
 ### 🔍 Explicação Palavra a Palavra
 
-* **`merge`**: Significa **fundir**, **mesclar** ou **unir**. Pega o histórico e combina com o branch ativo.
-* **`--no-ff`** *(no fast-forward)*: Garante que o Git não apenas "avance o ponteiro", mas crie um commit de mesclagem visível no gráfico de histórico.
-* **`--abort`**: Cancela a operação de mesclagem atual e restaura o código exatamente ao estado anterior à tentativa de junção.
+- **`merge`**: Significa **fundir**, **mesclar** ou **unir**. Traz o histórico da outra branch para a branch ativa.
+- **`--no-ff`** *(no fast-forward)*: Garante a criação de um commit de mesclagem visível no histórico, mesmo quando seria possível apenas avançar o ponteiro.
+- **`--squash`**: Comprime todos os commits da branch secundária em um único conjunto de alterações na *staging area*, pronto para um commit único.
+- **`--abort`**: Cancela a operação de mesclagem em conflito e restaura o repositório ao estado anterior.
 
-> 📌 **Dica Prática para Iniciantes:**
-> Sempre rode o comando `git status` antes de fazer um `switch` ou `merge` para ter certeza de que não deixou arquivos soltos e sem salvar no seu ambiente atual!
+---
+
+## 🛡️ Boas Práticas e Cuidados
+
+> [!TIP]
+> **Sempre rode `git status` antes do merge:** certifique-se de que o diretório de trabalho está limpo e que você está posicionado na branch de **destino** (ex.: `main`) antes de puxar a branch de origem.
+
+> [!IMPORTANT]
+> **Teste após resolver conflitos:** depois de editar os marcadores de conflito e rodar `git add`, execute os testes ou rode a aplicação antes de finalizar o `git commit` para garantir que a junção não quebrou nada.
+
+> [!WARNING]
+> **Não esqueça de limpar branches já mescladas:** após integrar uma feature com sucesso, você pode excluir a branch local com segurança usando `git branch -d <branch>`.
+
+---
+
+## 🔗 Referências e Leituras Relacionadas
+
+- [Documentação oficial: `git-merge` (git-scm.com)](https://git-scm.com/docs/git-merge)
+- [Estratégias de Integração: Merge vs. Rebase](../../conceitos/07-estrategias-de-integracao-merge-vs-rebase.md)
+- [Guia 03: Resolvendo Conflitos de Merge Passo a Passo](../../guias/guia-03-resolvendo-conflitos-de-merge-passo-a-passo.md)
+
+---
+
+[⬅️ Anterior: 02. git switch e checkout](./02-git-switch-e-checkout.md) | [📚 Índice da Categoria](./README.md) | [Próximo: Sincronização ➡️](../sincronizacao/README.md)
