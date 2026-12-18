@@ -1,12 +1,73 @@
-# Estruturas de Repetição
+# Estruturas Condicionais e de Repetição
 
 ## Contextualização
 
-Imagine enviar a mesma mensagem para 500 clientes. Escrever esse passo 500 vezes seria inviável, e é aí que entram as **estruturas de repetição**, também chamadas de **laços** ou **loops**: elas executam um mesmo trecho várias vezes de forma automática.
+Um algoritmo é uma sequência de passos. Na forma mais simples, o computador executa esses passos **um depois do outro, de cima para baixo**, sem pular nem repetir nenhum.
 
-Enquanto as condicionais decidem *qual caminho seguir*, as repetições decidem *quantas vezes executar*. Juntas, formam o **controle de fluxo**, e são indispensáveis para quem atua como Dev Júnior, pois quase todo software percorre listas, valida dados ou processa arquivos.
+Só que às vezes precisamos **escolher** o que fazer, e às vezes precisamos **fazer de novo**. Alterar a ordem linear de execução é o que chamamos de **controle de fluxo**, e ele se apoia em duas ferramentas:
+
+- **Estruturas condicionais:** decidem qual caminho seguir.
+- **Estruturas de repetição:** decidem quantas vezes um trecho é executado.
+
+Nas duas, quem comanda o fluxo é uma **condição**: uma pergunta cuja resposta é **verdadeira** ou **falsa**. Dominar esse par é indispensável para quem atua como Dev Júnior, pois quase todo software toma decisões, percorre listas, valida dados ou processa arquivos.
+
+## Estruturas Condicionais
+
+Uma estrutura condicional avalia a condição e, conforme a resposta, define quais passos serão executados.
+
+### Condicional simples (if)
+
+A ação só acontece se a condição for verdadeira. Caso contrário, o algoritmo apenas segue em frente.
+
+> **No dia a dia:** _se_ o celular estiver com pouca bateria, coloque para carregar. Se não estiver, você não precisa fazer nada.
+
+### Condicional composta (if / else)
+
+Existem dois caminhos, e **apenas um** deles é executado.
+
+> **No dia a dia:** _se_ estiver chovendo, leve o guarda-chuva; _senão_, leve os óculos de sol.
+
+### Condicional encadeada (if / else if / else)
+
+Serve para três ou mais caminhos. As condições são testadas **em ordem**, e assim que uma é verdadeira, as demais são ignoradas. O _else_ final cobre o que sobrar.
+
+> **No dia a dia:** _se_ o semáforo estiver vermelho, pare; _senão se_ estiver amarelo, reduza; _senão_, siga.
+
+A ordem importa. Imagine classificar uma nota: _se_ for pelo menos 5, "recuperação"; _senão se_ for pelo menos 7, "aprovado". Uma nota 9 cairia em "recuperação", porque a primeira condição já é verdadeira. O correto é testar primeiro a faixa mais alta.
+
+### Seleção múltipla
+
+Usada quando um único valor é comparado com uma lista de **opções fixas**. Em vez de várias perguntas, há uma só: "qual é o valor?". Normalmente existe também um caso padrão, para quando nenhuma opção corresponde.
+
+> **No dia a dia:** o menu de um atendimento telefônico. Digite 1 para financeiro, 2 para suporte, 3 para cancelamento. Qualquer outra tecla repete as opções.
+
+|Situação|Estrutura indicada|
+|---|---|
+|Fazer algo só em um caso|Simples|
+|Escolher entre duas alternativas|Composta|
+|Avaliar faixas ou condições diferentes|Encadeada|
+|Comparar um valor com opções fixas|Seleção múltipla|
+
+### Visualizando uma decisão
+
+```mermaid
+flowchart TD
+    A([Início]) --> B[Receber a nota do estudante]
+    B --> C{Nota maior ou igual a 7?}
+    C -- Sim --> D[Aprovado]
+    C -- Não --> E{Nota maior ou igual a 5?}
+    E -- Sim --> F[Recuperação]
+    E -- Não --> G[Reprovado]
+    D --> H([Fim])
+    F --> H
+    G --> H
+```
+
+Nos fluxogramas, os **losangos** representam perguntas (as condições) e os **retângulos** representam ações. Neste caso, cada execução percorre apenas um caminho do início ao fim.
 
 ## Estruturas de Repetição
+
+Imagine enviar a mesma mensagem para 500 clientes. Escrever esse passo 500 vezes seria inviável, e é aí que entram as **estruturas de repetição**, também chamadas de **laços** ou **loops**: elas executam um mesmo trecho várias vezes de forma automática.
 
 Um laço executa um bloco de passos **enquanto uma condição for verdadeira** ou **para cada item de um conjunto**. Cada volta é chamada de **iteração**, e ao fim de cada uma o algoritmo decide se continua ou para.
 
@@ -17,7 +78,7 @@ Todo laço bem construído tem quatro partes:
 |Elemento|Função|Exemplo (encher uma jarra com copos d'água)|
 |---|---|---|
 |**Inicialização**|Define o ponto de partida|A jarra começa vazia|
-|**Condição**|Decide se continua (verdadeiro ou falso)|A jarra já está cheia?|
+|**Condição**|Decide se continua|A jarra já está cheia?|
 |**Corpo**|Ação repetida a cada volta|Despejar mais um copo|
 |**Atualização**|Muda algo para que a condição mude um dia|O nível da jarra sobe|
 
@@ -63,7 +124,7 @@ A seta da atualização **volta** para a condição, formando um **ciclo**. O la
 
 ### Loop infinito
 
-Ocorre quando a condição **nunca se torna falsa**, e o programa fica preso repetindo o mesmo trecho. As causas mais comuns são esquecer a atualização, atualizá-la na direção errada (o contador diminui, mas a condição espera que ele chegue a 10) ou escrever uma condição sempre verdadeira.
+Ocorre quando a condição de parada **nunca é alcançada**, e o programa fica preso repetindo o mesmo trecho. As causas mais comuns são esquecer a atualização, atualizá-la na direção errada (o contador diminui, mas a condição espera que ele chegue a 10) ou escrever uma condição sempre verdadeira.
 
 > **No dia a dia:** um despertador com a regra "_enquanto_ eu não estiver acordado, toque". Se você nunca acordar, ele toca para sempre.
 
@@ -97,17 +158,17 @@ O _continue_ devolve o fluxo à pergunta inicial, pulando o resto da volta, enqu
 
 ## 💻 Veja na Prática
 
-Com o conceito entendido, veja como cada linguagem o coloca em código:
+Com os conceitos entendidos, veja como cada linguagem os coloca em código:
 
 - 🐍 [Estruturas condicionais e de repetição em Python](../../python/01-introducao/03-estruturas-condicionais-e-repeticao.md)
 - ☕ [Estruturas condicionais e de repetição em Java](../../java/01-introducao/03-estruturas-condicionais-e-repeticao.md)
 
 ## Resumo / Key Takeaways
 
-- A repetição executa um trecho várias vezes e, com as condicionais, forma o **controle de fluxo**.
+- **Controle de fluxo** é alterar a ordem linear de execução, por **decisão** (condicionais) ou por **repetição** (laços), sempre guiado por uma condição verdadeira ou falsa.
+- Nas condicionais encadeadas, **a ordem dos testes importa**: só o primeiro caminho verdadeiro é executado.
 - Todo laço tem **inicialização**, **condição**, **corpo** e **atualização**.
-- **Teste no início** pode não executar o corpo; **teste no final** executa ao menos uma vez.
-- Use **contagem** quando o número de voltas é conhecido e **coleção** para percorrer cada item de um conjunto.
+- **Teste no início** pode não executar o corpo; **teste no final** executa ao menos uma vez. Use **contagem** ou **coleção** quando o número de voltas ou o conjunto já é conhecido.
 - **Loop infinito** é uma condição de parada que nunca é alcançada, geralmente por atualização esquecida ou incorreta.
 - **break** encerra o laço; **continue** pula apenas a volta atual.
 
