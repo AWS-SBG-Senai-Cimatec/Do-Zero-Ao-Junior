@@ -1,45 +1,43 @@
 """Exercício 04: Simulador de Cofre com Tentativas Limitadas."""
 
-# Valores fixos ficam em MAIÚSCULAS por convenção da PEP 8.
-# Senha no código serve só para o exercício: em um sistema real, nunca.
+# Nomes em maiúsculas indicam valores que não mudam durante o programa.
 SENHA_CORRETA = "cimatec2026"
 MAX_TENTATIVAS = 3
 
-# --- Parte A: validação da senha com while ---
-tentativas_usadas = 0
+# --- Parte A: senha com while ---
+tentativa = 1
 acesso_liberado = False
 
-# O laço continua enquanto a senha não foi acertada E ainda há tentativas.
-while not acesso_liberado and tentativas_usadas < MAX_TENTATIVAS:
-    senha = input(f"Tentativa {tentativas_usadas + 1}: ")
-    tentativas_usadas += 1
+while tentativa <= MAX_TENTATIVAS:
+    senha = input(f"Tentativa {tentativa}: ")
 
     if senha == SENHA_CORRETA:
         acesso_liberado = True
-    else:
-        restantes = MAX_TENTATIVAS - tentativas_usadas
-        if restantes > 1:
-            print(f"Senha incorreta. Restam {restantes} tentativas.")
-        elif restantes == 1:
-            print("Senha incorreta. Resta 1 tentativa.")
+        break  # acertou, então não precisa pedir de novo
 
-# --- Parte B: processamento com for ---
-if not acesso_liberado:
-    print("Acesso bloqueado!")
-else:
+    restantes = MAX_TENTATIVAS - tentativa
+    if restantes > 1:
+        print(f"Senha incorreta. Restam {restantes} tentativas.")
+    elif restantes == 1:
+        print("Senha incorreta. Resta 1 tentativa.")
+
+    tentativa += 1
+
+# --- Parte B: contas com for ---
+if acesso_liberado:
     print("Acesso liberado!")
 
     numero = int(input("Número N: "))
-    # O enunciado pede um inteiro positivo, então repetimos até receber um.
+    # O enunciado pede um número positivo, então repete até receber um.
     while numero <= 0:
         numero = int(input("Digite um número maior que zero: "))
 
     soma_pares = 0
     quantidade_impares = 0
 
-    # range() para antes do segundo valor. O + 1 inclui o próprio N.
+    # O range() para antes do último número, por isso o + 1.
     for valor in range(1, numero + 1):
-        # % devolve o resto da divisão: resto 0 por 2 significa par.
+        # Se o resto da divisão por 2 for 0, o número é par.
         if valor % 2 == 0:
             soma_pares += valor
         else:
@@ -47,3 +45,5 @@ else:
 
     print(f"Soma dos pares (1 a {numero}): {soma_pares}")
     print(f"Quantidade de ímpares (1 a {numero}): {quantidade_impares}")
+else:
+    print("Acesso bloqueado!")
