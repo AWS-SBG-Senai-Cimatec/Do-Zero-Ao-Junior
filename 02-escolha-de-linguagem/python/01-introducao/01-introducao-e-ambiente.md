@@ -215,3 +215,106 @@ Se você esqueceu a caixinha na instalação, não precisa reinstalar. Dá para 
 
 > [!IMPORTANT]
 > Toda mudança no `PATH` só vale para terminais **abertos depois** da alteração. Se você mudou e continua dando erro, a primeira coisa a fazer é fechar e abrir o terminal (e o VS Code, se estiver usando o terminal dele).
+
+---
+
+## 5. Preparando o VS Code e rodando o primeiro script
+
+Dá para escrever Python até no Bloco de Notas, mas um bom editor ajuda muito: ele colore o código, aponta erros antes de rodar e sugere nomes enquanto você digita. Aqui vamos usar o **Visual Studio Code**, que é gratuito e o mais usado pela comunidade.
+
+### Instalando a extensão do Python
+1. Baixe e instale o VS Code em [code.visualstudio.com](https://code.visualstudio.com/).
+2. Abra o VS Code, vá na aba **Extensões** (`Ctrl + Shift + X`) e procure por **"Python"**.
+3. Instale a extensão oficial publicada pela **Microsoft**. Ela já traz junto o *Pylance* (que faz o autocompletar e a checagem de erros).
+4. Abra a paleta de comandos (`Ctrl + Shift + P`), digite **"Python: Select Interpreter"** e escolha a versão do Python que você instalou.
+
+### O primeiro script: `hello.py`
+Crie uma pasta para seus estudos (por exemplo, `estudos-python`), abra ela no VS Code (**Arquivo > Abrir Pasta**) e crie um arquivo chamado `hello.py`:
+
+```python
+# hello.py
+# Meu primeiro script em Python
+
+nome = input("Qual é o seu nome? ")  # lê um texto digitado no terminal
+print(f"Olá, {nome}! Bem-vindo(a) à trilha Python 🐍")  # f-string: insere a variável no texto
+```
+
+Agora abra o terminal integrado do VS Code (`Ctrl + '`) e rode:
+
+```bash
+python hello.py      # Windows
+python3 hello.py     # Linux / macOS
+```
+
+Saída esperada:
+
+```text
+Qual é o seu nome? Ana
+Olá, Ana! Bem-vindo(a) à trilha Python 🐍
+```
+
+> [!TIP]
+> O botão de ▶️ (*Run Python File*) no canto superior direito do VS Code faz a mesma coisa. Mesmo assim, **acostume-se a rodar pelo terminal**: é assim que você vai executar scripts em servidores, em contêineres e na nuvem.
+
+### Bônus: o modo interativo (REPL)
+Se você digitar só `python` (ou `python3`) no terminal, sem nome de arquivo, abre o **modo interativo**, onde cada linha é executada na hora. É ótimo para testar coisas rápidas:
+
+```python
+>>> 2 + 3
+5
+>>> "python".upper()
+'PYTHON'
+>>> exit()
+```
+
+---
+
+## 6. Uma palavra sobre ambientes virtuais (`venv`)
+
+Mais pra frente, nos seus projetos, você vai instalar bibliotecas externas com o `pip`. O problema é que, se tudo for instalado "no Python do computador", um projeto pode precisar da versão 1 de uma biblioteca e outro da versão 2, e aí começa a confusão.
+
+O **ambiente virtual** resolve isso criando uma "caixinha" isolada de Python **para cada projeto**. É como cada projeto ter sua própria mochila com só o que ele precisa.
+
+```bash
+# Cria o ambiente virtual na pasta .venv
+python -m venv .venv
+
+# Ativa o ambiente
+.venv\Scripts\activate         # Windows (PowerShell)
+source .venv/bin/activate      # Linux / macOS
+
+# Quando terminar, desativa
+deactivate
+```
+
+Com o ambiente ativado, o terminal mostra `(.venv)` no começo da linha.
+
+> [!NOTE]
+> Para os exercícios desta etapa **você não precisa de ambiente virtual**, porque vamos usar só a biblioteca padrão do Python. Fica aqui só para você já saber que existe. Lembre também de colocar `.venv/` no `.gitignore`.
+
+---
+
+## 7. Resumo / Principais Pontos de Atenção (Key Takeaways)
+
+* **Python** é uma linguagem de propósito geral, criada por Guido van Rossum em 1991, com foco em **legibilidade** (veja o *Zen of Python* com `import this`).
+* O **CPython** primeiro compila o seu `.py` para **bytecode** e depois executa esse bytecode na **PVM**. Os `.pyc` ficam em `__pycache__` e não vão para o Git.
+* No Windows, instale pelo **Python install manager** ou, no instalador tradicional, **marque "Add python.exe to PATH"**. No Linux, o comando é `python3`.
+* O **`PATH`** é a lista de pastas onde o terminal procura programas. "Comando não reconhecido" quase sempre é problema de `PATH`.
+* Sempre valide a instalação com **`python --version`** (ou `python3 --version`) num terminal novo.
+* Use o **VS Code com a extensão oficial do Python** e se acostume a rodar seus scripts pelo terminal.
+* **`venv`** isola as dependências de cada projeto. Você vai usar bastante mais pra frente.
+
+---
+
+## 8. Referências e Materiais Recomendados
+
+* [CS50's Introduction to Programming with Python, Harvard University (Week 0)](https://pll.harvard.edu/course/cs50s-introduction-programming-python)
+* [Curso Python #01 - Seja um Programador, Curso em Vídeo (Gustavo Guanabara)](https://www.youtube.com/watch?v=S9uPNppGsGo&list=PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6)
+* [Tutorial Oficial do Python 3: Usando o interpretador Python](https://docs.python.org/pt-br/3/tutorial/interpreter.html)
+* [PEP 20: The Zen of Python](https://peps.python.org/pep-0020/)
+* [Documentação oficial: Usando Python no Windows](https://docs.python.org/pt-br/3/using/windows.html)
+* [Documentação oficial: venv, criação de ambientes virtuais](https://docs.python.org/pt-br/3/library/venv.html)
+
+---
+
+[⬅️ Voltar para a Trilha Python](../README.md) · [Próximo: Sintaxe, Tipos e Operadores ➡️](./02-sintaxe-tipos-e-operadores.md)
