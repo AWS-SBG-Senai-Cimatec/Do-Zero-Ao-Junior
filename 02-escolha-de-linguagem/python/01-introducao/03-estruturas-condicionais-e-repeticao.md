@@ -200,6 +200,6 @@ for numero in range(1, 8):
 
 ## 4. Referências
 
-- CS50's Introduction to Programming with Python, Harvard University (Weeks 1 e 2).
-- Curso Python, Estruturas de Controle (Gustavo Guanabara).
+- [CS50’s Introduction to Programming with Python (Weeks 1 e 2)](https://pll.harvard.edu/course/cs50s-introduction-programming-python)
+- [Curso Python: Estruturas de Controle (Gustavo Guanabara)](https://www.youtube.com/watch?v=S9uPNppGsGo&list=PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6)
 - Tutorial Oficial do Python 3, Controle de Fluxo: https://docs.python.org/pt-br/3/tutorial/controlflow.html
