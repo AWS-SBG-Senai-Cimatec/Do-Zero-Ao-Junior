@@ -101,3 +101,117 @@ dis.dis(soma)  # mostra instruções como LOAD_FAST e BINARY_OP
 
 > [!IMPORTANT]
 > Essa explicação complementa o artigo geral sobre linguagens compiladas e interpretadas do módulo de fundamentos. O Python fica no meio do caminho: **compila para bytecode e interpreta o bytecode**. Isso ajuda a entender por que ele é tão prático de usar, e também por que costuma ser mais lento que linguagens compiladas direto para código de máquina, como C.
+
+---
+
+## 3. Instalando o Python 3
+
+Antes de instalar, confira se você já não tem o Python na máquina. Abra o terminal (PowerShell no Windows, Terminal no Linux/macOS) e rode:
+
+```bash
+python --version
+# ou, no Linux e no macOS:
+python3 --version
+```
+
+Se aparecer algo como `Python 3.15.x`, você já está pronto e pode pular para a [seção 5](#5-preparando-o-vs-code-e-rodando-o-primeiro-script). Se der erro ou aparecer uma versão `2.x`, siga o passo a passo do seu sistema.
+
+### 🪟 Windows
+
+Hoje o site oficial recomenda o **Python install manager**, um instalador que gerencia as versões do Python para você.
+
+1. Abra a **Microsoft Store**, procure por **"Python install manager"** e instale. Outra opção é baixar o instalador direto em [python.org/downloads](https://www.python.org/downloads/).
+2. Abra um **novo** PowerShell e rode `py install --configure`. Ele faz algumas perguntas de configuração e instala a versão mais recente do Python 3.
+3. Quando ele perguntar se pode **adicionar a pasta de comandos ao `PATH`**, responda que sim.
+4. Feche e abra o terminal de novo e confira com `python --version`.
+
+> [!IMPORTANT]
+> **Usando o instalador tradicional (`.exe`)?** Ele ainda existe no python.org para algumas versões. Nesse caso, na primeira tela do instalador, **marque a caixa "Add python.exe to PATH"** antes de clicar em *Install Now*. Esse é, de longe, o erro mais comum de quem está começando: esquecer essa caixinha e depois o terminal não reconhecer o comando `python`.
+
+### 🐧 Linux (Ubuntu e Debian)
+
+A maioria das distros já vem com o Python 3 instalado, porque o próprio sistema usa ele. Normalmente só falta instalar o `pip` (gerenciador de pacotes) e o suporte a ambientes virtuais:
+
+```bash
+# Atualiza a lista de pacotes
+sudo apt update
+
+# Instala o Python 3, o pip e o módulo de ambientes virtuais
+sudo apt install python3 python3-pip python3-venv
+
+# Confere a versão instalada
+python3 --version
+```
+
+> [!WARNING]
+> No Linux o comando costuma ser `python3`, e não `python`. **Não remova nem substitua o Python do sistema**, porque várias ferramentas do Ubuntu dependem dele. Se você já viu o material de [Linux (Ubuntu e Debian)](../../../01-fundamentos/sistemas-operacionais/), lembra do cuidado com o `sudo`: vale aqui também.
+
+### 🍎 macOS
+
+1. Baixe o instalador para macOS em [python.org/downloads](https://www.python.org/downloads/) e siga o assistente (é o famoso "avançar, avançar, concluir").
+2. Se você usa o [Homebrew](https://brew.sh/), também dá para instalar pelo terminal:
+
+```bash
+brew install python
+```
+
+3. Confira com `python3 --version`.
+
+---
+
+## 4. Entendendo a variável `PATH`
+
+### O que é o `PATH`?
+Quando você digita `python` no terminal, o sistema operacional precisa descobrir **onde está o programa** com esse nome. Ele não procura no computador inteiro (demoraria demais). Em vez disso, ele olha uma lista de pastas guardada numa variável de ambiente chamada **`PATH`**.
+
+Pensa no `PATH` como a **agenda de contatos do terminal**: se a pasta do Python não está na agenda, o terminal simplesmente não sabe para onde "ligar", mesmo que o Python esteja instalado.
+
+```mermaid
+flowchart TD
+    A["Você digita: python"] --> B{"O SO procura nas pastas do PATH"}
+    B -->|"Encontrou python.exe"| C["✅ Python abre"]
+    B -->|"Não encontrou em nenhuma"| D["❌ Comando não reconhecido"]
+```
+
+### O erro clássico
+Se o Python foi instalado mas não entrou no `PATH`, você vai ver algo assim:
+
+```text
+# No Windows (PowerShell)
+python : O termo 'python' não é reconhecido como nome de cmdlet, função,
+arquivo de script ou programa operável.
+
+# No Linux / macOS
+bash: python: command not found
+```
+
+### Como consultar o `PATH`
+
+```bash
+# Windows (PowerShell): mostra uma pasta por linha
+$env:Path -split ';'
+
+# Linux / macOS
+echo $PATH
+
+# Descobrir de onde o comando está vindo
+where.exe python      # Windows
+which python3         # Linux / macOS
+```
+
+### Configurando o `PATH` manualmente no Windows
+Se você esqueceu a caixinha na instalação, não precisa reinstalar. Dá para adicionar na mão:
+
+1. Descubra a pasta onde o Python foi instalado. Com o instalador tradicional, normalmente é algo como `C:\Users\SEU_USUARIO\AppData\Local\Programs\Python\Python315\`.
+2. Aperte `Win`, pesquise por **"variáveis de ambiente"** e abra **"Editar as variáveis de ambiente para sua conta"**.
+3. Selecione a variável **`Path`** e clique em **Editar**.
+4. Clique em **Novo** e adicione duas linhas:
+   * `C:\Users\SEU_USUARIO\AppData\Local\Programs\Python\Python315\`
+   * `C:\Users\SEU_USUARIO\AppData\Local\Programs\Python\Python315\Scripts\` (é onde ficam o `pip` e outras ferramentas)
+5. Clique em **OK** em todas as janelas, **feche e abra o terminal** e teste com `python --version`.
+
+> [!TIP]
+> **Digitou `python` e abriu a Microsoft Store?** Isso acontece por causa de um "atalho" do Windows chamado *alias de execução de aplicativo*. Pesquise por **"Aliases de execução do aplicativo"** nas configurações do Windows e desative os itens `python.exe` e `python3.exe`, ou instale o Python pelo install manager, que já cuida disso.
+
+> [!IMPORTANT]
+> Toda mudança no `PATH` só vale para terminais **abertos depois** da alteração. Se você mudou e continua dando erro, a primeira coisa a fazer é fechar e abrir o terminal (e o VS Code, se estiver usando o terminal dele).
