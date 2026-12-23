@@ -44,3 +44,60 @@ O Python é uma linguagem de **propósito geral**, ou seja, não foi feita para 
 
 > [!TIP]
 > Não precisa se preocupar com essas ferramentas agora. Elas aparecem bem mais pra frente. O importante é saber que **o que você aprender de Python básico aqui serve para todas essas áreas**.
+
+---
+
+## 2. Como o Python funciona por baixo dos panos
+
+Muita gente fala que "Python é uma linguagem interpretada". Isso está certo, mas a história completa é um pouco mais interessante. Quando você roda `python meu_script.py`, acontecem **duas etapas**, sem você perceber:
+
+1. **Compilação para bytecode:** o Python lê o seu arquivo `.py` e traduz o código para uma linguagem intermediária chamada **bytecode**. Ele ainda não é código de máquina (aquele que o processador entende), é uma versão mais "mastigada" do seu código.
+2. **Execução pela máquina virtual:** esse bytecode é executado, instrução por instrução, pela **PVM** (*Python Virtual Machine*), que é quem de fato conversa com o sistema operacional e o hardware.
+
+A implementação oficial do Python, a que você baixa no site python.org, se chama **CPython** (porque foi escrita em linguagem C). É ela que faz esse trabalho todo.
+
+### Uma analogia: a receita traduzida
+Pensa numa receita escrita em português (o seu `.py`) que vai ser preparada por um cozinheiro que só lê um "dialeto de cozinha" (a PVM).
+
+* Primeiro, alguém **traduz a receita inteira** para o dialeto (bytecode).
+* Depois, o cozinheiro **vai lendo e executando** passo a passo.
+* Se você não mudar a receita, a tradução fica guardada e da próxima vez já pula essa etapa.
+
+```mermaid
+flowchart LR
+    A["📄 meu_script.py<br/>(código-fonte)"] -->|compilação| B["📦 bytecode<br/>(.pyc em __pycache__)"]
+    B -->|interpretação| C["⚙️ PVM<br/>(máquina virtual do CPython)"]
+    C --> D["💻 Sistema Operacional<br/>e Hardware"]
+```
+
+### E onde fica esse bytecode?
+Quando você **importa** um módulo seu (por exemplo, `import calculos`), o Python salva o bytecode numa pasta chamada `__pycache__`, com arquivos terminados em `.pyc`. Assim, na próxima execução, ele não precisa traduzir tudo de novo se o arquivo não mudou.
+
+```bash
+meu-projeto/
+├── main.py
+├── calculos.py
+└── __pycache__/
+    └── calculos.cpython-315.pyc   # bytecode gerado automaticamente
+```
+
+> [!NOTE]
+> O `cpython-315` no nome indica a implementação e a versão do Python que gerou o arquivo (aqui, CPython 3.15). O arquivo principal que você executa direto (`python main.py`) normalmente não ganha um `.pyc` salvo, só os módulos importados.
+
+> [!TIP]
+> A pasta `__pycache__` pode ser apagada sem medo, o Python cria de novo quando precisar. E ela **não deve ir para o GitHub**: adicione `__pycache__/` no seu `.gitignore`.
+
+### Curiosidade: dá para ver o bytecode
+O módulo `dis` (de *disassembler*) mostra as instruções de bytecode de uma função. Não é algo que você vai usar no dia a dia, mas ajuda a enxergar que essa etapa existe mesmo:
+
+```python
+import dis
+
+def soma(a, b):
+    return a + b
+
+dis.dis(soma)  # mostra instruções como LOAD_FAST e BINARY_OP
+```
+
+> [!IMPORTANT]
+> Essa explicação complementa o artigo geral sobre linguagens compiladas e interpretadas do módulo de fundamentos. O Python fica no meio do caminho: **compila para bytecode e interpreta o bytecode**. Isso ajuda a entender por que ele é tão prático de usar, e também por que costuma ser mais lento que linguagens compiladas direto para código de máquina, como C.
