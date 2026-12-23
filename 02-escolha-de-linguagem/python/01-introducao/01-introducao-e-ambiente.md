@@ -97,6 +97,7 @@ def soma(a, b):
     return a + b
 
 dis.dis(soma)  # mostra instruções como LOAD_FAST e BINARY_OP
+                # (os nomes exatos mudam um pouco de uma versão para outra)
 ```
 
 > [!IMPORTANT]
@@ -162,7 +163,7 @@ brew install python
 ## 4. Entendendo a variável `PATH`
 
 ### O que é o `PATH`?
-Quando você digita `python` no terminal, o sistema operacional precisa descobrir **onde está o programa** com esse nome. Ele não procura no computador inteiro (demoraria demais). Em vez disso, ele olha uma lista de pastas guardada numa variável de ambiente chamada **`PATH`**.
+Quando você digita `python` no terminal, o sistema operacional precisa descobrir **onde está o programa** com esse nome. Ele não sai procurando no computador inteiro (ia demorar demais). Em vez disso, ele olha uma lista de pastas guardada numa variável de ambiente chamada **`PATH`**.
 
 Pensa no `PATH` como a **agenda de contatos do terminal**: se a pasta do Python não está na agenda, o terminal simplesmente não sabe para onde "ligar", mesmo que o Python esteja instalado.
 
@@ -276,7 +277,7 @@ Mais pra frente, nos seus projetos, você vai instalar bibliotecas externas com 
 O **ambiente virtual** resolve isso criando uma "caixinha" isolada de Python **para cada projeto**. É como cada projeto ter sua própria mochila com só o que ele precisa.
 
 ```bash
-# Cria o ambiente virtual na pasta .venv
+# Cria o ambiente virtual na pasta .venv (no Linux/macOS, use python3)
 python -m venv .venv
 
 # Ativa o ambiente
@@ -288,6 +289,9 @@ deactivate
 ```
 
 Com o ambiente ativado, o terminal mostra `(.venv)` no começo da linha.
+
+> [!TIP]
+> Se o PowerShell reclamar que "a execução de scripts foi desabilitada neste sistema", rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e tente ativar de novo.
 
 > [!NOTE]
 > Para os exercícios desta etapa **você não precisa de ambiente virtual**, porque vamos usar só a biblioteca padrão do Python. Fica aqui só para você já saber que existe. Lembre também de colocar `.venv/` no `.gitignore`.
