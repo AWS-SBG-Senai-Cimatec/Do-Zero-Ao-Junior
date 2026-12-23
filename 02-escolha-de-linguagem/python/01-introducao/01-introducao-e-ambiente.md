@@ -87,21 +87,8 @@ meu-projeto/
 > [!TIP]
 > A pasta `__pycache__` pode ser apagada sem medo, o Python cria de novo quando precisar. E ela **não deve ir para o GitHub**: adicione `__pycache__/` no seu `.gitignore`.
 
-### Curiosidade: dá para ver o bytecode
-O módulo `dis` (de *disassembler*) mostra as instruções de bytecode de uma função. Não é algo que você vai usar no dia a dia, mas ajuda a enxergar que essa etapa existe mesmo:
-
-```python
-import dis
-
-def soma(a, b):
-    return a + b
-
-dis.dis(soma)  # mostra instruções como LOAD_FAST e BINARY_OP
-                # (os nomes exatos mudam um pouco de uma versão para outra)
-```
-
 > [!IMPORTANT]
-> Essa explicação complementa o artigo geral sobre linguagens compiladas e interpretadas do módulo de fundamentos. O Python fica no meio do caminho: **compila para bytecode e interpreta o bytecode**. Isso ajuda a entender por que ele é tão prático de usar, e também por que costuma ser mais lento que linguagens compiladas direto para código de máquina, como C.
+> O Python fica no meio do caminho entre as linguagens compiladas e as interpretadas: **compila para bytecode e interpreta o bytecode**. Por isso ele é tão prático de usar, mas costuma ser mais lento que linguagens como C, que viram código de máquina direto.
 
 ---
 
