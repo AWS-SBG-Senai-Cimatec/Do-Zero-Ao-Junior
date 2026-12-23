@@ -3,56 +3,47 @@
 FILEIRAS = 3
 CADEIRAS = 4
 TOTAL_RESERVAS = 3
-LIVRE = "L"
-OCUPADO = "O"
 
-# Uma matriz é uma lista de listas: cada item de assentos é uma fileira.
-# Criamos cada fileira dentro do laço para que sejam listas independentes.
-# Com [[LIVRE] * 4] * 3, as três fileiras seriam a mesma lista na memória.
+# A matriz é uma lista de listas: cada lista de dentro é uma fileira.
+# "L" = livre e "O" = ocupado.
 assentos = []
-for _ in range(FILEIRAS):
-    assentos.append([LIVRE] * CADEIRAS)
+for fileira in range(FILEIRAS):
+    assentos.append(["L", "L", "L", "L"])
 
 reservas_feitas = 0
 
-# O contador só avança quando a reserva dá certo. Assim, um erro faz a
-# pergunta se repetir sem gastar nenhuma das 3 reservas.
+# O contador só aumenta quando a reserva dá certo. Assim, se a pessoa
+# errar, o programa pergunta de novo sem perder a reserva.
 while reservas_feitas < TOTAL_RESERVAS:
     print(f"Reserva {reservas_feitas + 1} de {TOTAL_RESERVAS}")
-    fileira = int(input(f"Fileira (0 a {FILEIRAS - 1}): "))
-    cadeira = int(input(f"Cadeira (0 a {CADEIRAS - 1}): "))
+    fileira = int(input("Fileira (0 a 2): "))
+    cadeira = int(input("Cadeira (0 a 3): "))
 
-    # Validar a posição vem primeiro: consultar um índice que não existe
-    # causaria IndexError, e um negativo contaria a partir do fim da lista.
-    if not (0 <= fileira < FILEIRAS and 0 <= cadeira < CADEIRAS):
+    # Primeiro confere se a posição existe, para não dar IndexError.
+    if fileira < 0 or fileira >= FILEIRAS or cadeira < 0 or cadeira >= CADEIRAS:
         print("Posição inválida. Tente novamente.")
-    elif assentos[fileira][cadeira] == OCUPADO:
+    elif assentos[fileira][cadeira] == "O":
         print("Assento já ocupado. Escolha outro.")
     else:
-        assentos[fileira][cadeira] = OCUPADO
+        assentos[fileira][cadeira] = "O"
         reservas_feitas += 1
 
 print()
 print("=== Mapa do Auditório ===")
+print("    C0  C1  C2  C3")
 
-# end="" evita a quebra de linha, para imprimir tudo lado a lado.
-print("  ", end="")
-for coluna in range(CADEIRAS):
-    print(f"  C{coluna}", end="")
-print()
+ocupados = 0
 
-total_ocupados = 0
+# O for de fora passa pelas fileiras e o de dentro pelas cadeiras.
+for fileira in range(FILEIRAS):
+    print(f"F{fileira}", end="")  # end="" continua na mesma linha
+    for cadeira in range(CADEIRAS):
+        print(f" [ {assentos[fileira][cadeira]} ]", end="")
+        if assentos[fileira][cadeira] == "O":
+            ocupados += 1
+    print()  # termina a linha da fileira
 
-# Laços aninhados: o de fora percorre as fileiras; o de dentro, as cadeiras.
-for linha in range(FILEIRAS):
-    print(f"F{linha}", end="")
-    for coluna in range(CADEIRAS):
-        print(f" [ {assentos[linha][coluna]} ]", end="")
-        if assentos[linha][coluna] == OCUPADO:
-            total_ocupados += 1
-    print()
-
-total_livres = FILEIRAS * CADEIRAS - total_ocupados
+livres = FILEIRAS * CADEIRAS - ocupados
 
 print()
-print(f"Total ocupados: {total_ocupados} | Total livres: {total_livres}")
+print(f"Total ocupados: {ocupados} | Total livres: {livres}")
