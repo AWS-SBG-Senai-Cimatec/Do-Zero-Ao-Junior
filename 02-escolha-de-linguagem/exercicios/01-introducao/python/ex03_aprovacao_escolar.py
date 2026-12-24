@@ -14,7 +14,9 @@ if not (notas_validas and frequencia_valida):
     print("Dados inválidos")
 else:
     # Os parênteses são necessários: sem eles, só a nota3 seria dividida.
-    media = (nota1 + nota2 + nota3) / 3
+    # Contas com decimais podem dar 4.999999 em vez de 5. O round(), com
+    # 10 casas, corrige essa diferença sem mudar a média de verdade.
+    media = round((nota1 + nota2 + nota3) / 3, 10)
 
     # A ordem importa, porque só o primeiro bloco verdadeiro é executado.
     # A falta vem antes de tudo, pois reprova independentemente da média.
