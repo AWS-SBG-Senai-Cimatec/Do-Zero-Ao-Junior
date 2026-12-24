@@ -26,7 +26,7 @@ Depois dos artigos, coloque tudo em prática com os 6 exercícios propostos:
 
 ## 🗺️ Próximas etapas
 
-Conforme a trilha avança, novas etapas serão adicionadas aqui, como:
+Conforme a trilha avançar, novas etapas serão adicionadas aqui, como:
 
 * Programação Orientada a Objetos (POO)
 * Classes Utilitárias
