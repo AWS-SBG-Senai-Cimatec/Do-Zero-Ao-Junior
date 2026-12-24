@@ -11,9 +11,9 @@ Se você escolheu Python, escolheu bem: é uma das linguagens mais usadas do mun
 ### Um pouco de história
 O Python foi criado pelo programador holandês **Guido van Rossum** e teve sua primeira versão pública em **1991**. A ideia era ter uma linguagem fácil de ler e de escrever, sem abrir mão do poder para resolver problemas reais.
 
-E não, o nome não vem da cobra 🐍. Guido era fã do grupo de comédia britânico **Monty Python**, e escolheu o nome por ser curto, único e um pouco misterioso. A cobra virou mascote depois.
+E não, o nome não vem da cobra 🐍. Guido era fã do grupo de comédia britânico **Monty Python** e escolheu o nome por ser curto, único e um pouco misterioso. A cobra virou mascote depois.
 
-Hoje a linguagem é mantida pela **Python Software Foundation (PSF)** e por uma comunidade gigante de voluntários. Ela é **open source** e gratuita.
+Hoje a linguagem é mantida pela **Python Software Foundation (PSF)** e por uma comunidade gigante de voluntários. Ela é **open source** (código aberto) e gratuita.
 
 > [!NOTE]
 > Existem duas "gerações" de Python: o **Python 2** (descontinuado em 2020) e o **Python 3**, que é o que usamos hoje. Se encontrar algum tutorial antigo com `print "Olá"` (sem parênteses), é Python 2. Pode ignorar.
@@ -82,7 +82,7 @@ meu-projeto/
 ```
 
 > [!NOTE]
-> O `cpython-315` no nome indica a implementação e a versão do Python que gerou o arquivo (aqui, CPython 3.15). O arquivo principal que você executa direto (`python main.py`) normalmente não ganha um `.pyc` salvo, só os módulos importados.
+> O `315` no nome indica a versão do Python (3.15). Normalmente só os módulos importados ganham um `.pyc` salvo, o arquivo que você executa direto não.
 
 > [!TIP]
 > A pasta `__pycache__` pode ser apagada sem medo, o Python cria de novo quando precisar. E ela **não deve ir para o GitHub**: adicione `__pycache__/` no seu `.gitignore`.
@@ -162,7 +162,7 @@ flowchart TD
 ```
 
 ### O erro clássico
-Se o Python foi instalado mas não entrou no `PATH`, você vai ver algo assim:
+Se o Python foi instalado, mas não entrou no `PATH`, você vai ver algo assim:
 
 ```text
 # No Windows (PowerShell)
@@ -212,7 +212,7 @@ Dá para escrever Python até no Bloco de Notas, mas um bom editor ajuda muito: 
 
 ### Instalando a extensão do Python
 1. Baixe e instale o VS Code em [code.visualstudio.com](https://code.visualstudio.com/).
-2. Abra o VS Code, vá na aba **Extensões** (`Ctrl + Shift + X`) e procure por **"Python"**.
+2. Abra o VS Code, vá até a aba **Extensões** (`Ctrl + Shift + X`) e procure por **"Python"**.
 3. Instale a extensão oficial publicada pela **Microsoft**. Ela já traz junto o *Pylance* (que faz o autocompletar e a checagem de erros).
 4. Abra a paleta de comandos (`Ctrl + Shift + P`), digite **"Python: Select Interpreter"** e escolha a versão do Python que você instalou.
 
@@ -246,7 +246,7 @@ Olá, Ana! Bem-vindo(a) à trilha Python 🐍
 > [!TIP]
 > O botão de ▶️ (*Run Python File*) no canto superior direito do VS Code faz a mesma coisa. Mesmo assim, **acostume-se a rodar pelo terminal**: é assim que você vai executar scripts em servidores, em contêineres e na nuvem.
 
-### Bônus: o modo interativo (REPL)
+### Bônus: o modo interativo
 Se você digitar só `python` (ou `python3`) no terminal, sem nome de arquivo, abre o **modo interativo**, onde cada linha é executada na hora. É ótimo para testar coisas rápidas:
 
 ```python
