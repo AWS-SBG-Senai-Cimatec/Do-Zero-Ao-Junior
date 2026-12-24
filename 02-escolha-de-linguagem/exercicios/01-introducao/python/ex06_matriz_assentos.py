@@ -19,8 +19,9 @@ while reservas_feitas < TOTAL_RESERVAS:
     fileira = int(input("Fileira (0 a 2): "))
     cadeira = int(input("Cadeira (0 a 3): "))
 
-    # Primeiro confere se a posição existe, para não dar IndexError.
-    if fileira < 0 or fileira >= FILEIRAS or cadeira < 0 or cadeira >= CADEIRAS:
+    # Primeiro confere se a posição existe. Sem isso, 5 daria IndexError
+    # e -1 pegaria o último item.
+    if not (0 <= fileira < FILEIRAS and 0 <= cadeira < CADEIRAS):
         print("Posição inválida. Tente novamente.")
     elif assentos[fileira][cadeira] == "O":
         print("Assento já ocupado. Escolha outro.")
