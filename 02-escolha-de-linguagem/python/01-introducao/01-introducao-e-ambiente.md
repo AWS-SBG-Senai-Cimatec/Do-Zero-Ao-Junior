@@ -19,7 +19,7 @@ Hoje a linguagem é mantida pela **Python Software Foundation (PSF)** e por uma 
 > Existem duas "gerações" de Python: o **Python 2** (descontinuado em 2020) e o **Python 3**, que é o que usamos hoje. Se encontrar algum tutorial antigo com `print "Olá"` (sem parênteses), é Python 2. Pode ignorar.
 
 ### A filosofia: The Zen of Python (PEP 20)
-O Python tem uma espécie de "manifesto" com 19 princípios que guiam como a linguagem foi pensada e como a comunidade escreve código. Ele está documentado na [PEP 20](https://peps.python.org/pep-0020/) e escondido dentro do próprio Python. Abra o terminal, entre no modo interativo e digite:
+O Python tem uma espécie de "manifesto" com 19 princípios que guiam como a linguagem foi pensada e como a comunidade escreve código. Ele está documentado na [PEP 20](https://peps.python.org/pep-0020/) e escondido dentro do próprio Python. Depois de instalar (seção 3), você pode ver esse texto: abra o terminal, digite `python` (ou `python3`) e depois:
 
 ```python
 >>> import this
@@ -224,10 +224,12 @@ Crie uma pasta para seus estudos (por exemplo, `estudos-python`), abra ela no VS
 # Meu primeiro script em Python
 
 nome = input("Qual é o seu nome? ")  # lê um texto digitado no terminal
-print(f"Olá, {nome}! Bem-vindo(a) à trilha Python 🐍")  # f-string: insere a variável no texto
+
+# f-string: insere a variável no texto
+print(f"Olá, {nome}! Bem-vindo(a) à trilha Python 🐍")
 ```
 
-Agora abra o terminal integrado do VS Code (`Ctrl + '`) e rode:
+Salve o arquivo (`Ctrl + S`), abra o terminal integrado do VS Code (`Ctrl + '`) e rode:
 
 ```bash
 python hello.py      # Windows
