@@ -199,7 +199,7 @@ Se você esqueceu a caixinha na instalação, não precisa reinstalar. Dá para 
 5. Clique em **OK** em todas as janelas, **feche e abra o terminal** e teste com `python --version`.
 
 > [!TIP]
-> **Digitou `python` e abriu a Microsoft Store?** Isso acontece por causa de um "atalho" do Windows chamado *alias de execução de aplicativo*. Pesquise por **"Aliases de execução do aplicativo"** nas configurações do Windows e desative os itens `python.exe` e `python3.exe`, ou instale o Python pelo install manager, que já cuida disso.
+> **Digitou `python` e abriu a Microsoft Store?** Isso acontece por causa de um "atalho" do Windows chamado *alias de execução de aplicativo*. Pesquise por **"Aliases de execução do aplicativo"** nas configurações do Windows. Se você usou o instalador tradicional, desative os itens `python.exe` e `python3.exe`. Se usou o install manager, faça o contrário: deixe ativados os itens **Python (default)**.
 
 > [!IMPORTANT]
 > Toda mudança no `PATH` só vale para terminais **abertos depois** da alteração. Se você mudou e continua dando erro, a primeira coisa a fazer é fechar e abrir o terminal (e o VS Code, se estiver usando o terminal dele).
